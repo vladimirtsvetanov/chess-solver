@@ -9,6 +9,17 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/golos-text-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
+  <script>
+    // turn on cross-origin isolation (threads) where the server can't send the headers
+    if (!window.crossOriginIsolated && window.isSecureContext && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('coi-sw.js').then((reg) => {
+        if (navigator.serviceWorker.controller || sessionStorage.getItem('coi-reload')) return;
+        sessionStorage.setItem('coi-reload', '1');
+        const go = () => location.reload();
+        if (reg.active) go(); else navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
+      }).catch(() => {});
+    }
+  </script>
 </head>
 <body>
   <header class="topbar">
@@ -46,7 +57,7 @@
         <div class="welcome" id="welcome">
           <div class="welcome-inner">
             <h1>Снимай дъската. Ще ти покажа най-добрия ход върху снимката.</h1>
-            <p>При всяка нова снимка разпознавам какво е изиграно от предишната и смятам със Stockfish 19 — само за твоите фигури.</p>
+            <p>Работи и от средата на партията: разпознавам фигурите, а после всеки следващ ход, и смятам със Stockfish 19 — само за твоите фигури.</p>
             <div class="welcome-actions">
               <button type="button" class="btn btn-primary btn-lg" id="btn-camera">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -94,7 +105,7 @@
 
       <ol class="setup-steps" id="setup-steps" aria-label="Как се използва">
         <li data-step="camera"><span class="step-mark"></span><div><strong>Камера</strong><span>Разреши камерата или избери снимка от галерията.</span></div></li>
-        <li data-step="photo"><span class="step-mark"></span><div><strong>Първа снимка</strong><span>Снимай началната позиция с цялата дъска в кадър. За друга позиция първо я задай с „Задай позиция“.</span></div></li>
+        <li data-step="photo"><span class="step-mark"></span><div><strong>Първа снимка</strong><span>Снимай цялата дъска — началната позиция или партия, която вече върви. Всички фигури се разпознават сами.</span></div></li>
         <li data-step="move"><span class="step-mark"></span><div><strong>След всеки ход</strong><span>Когато противникът отговори, снимай пак. Разпознавам и твоя, и неговия ход.</span></div></li>
       </ol>
     </section>
@@ -104,6 +115,7 @@
         <h2>Кой ход беше изигран?</h2>
         <p>Снимката пасва на няколко варианта. Стрелката на снимката показва отбелязания. Избери верния или въведи хода на дъската по-долу.</p>
         <div class="choice-list" id="choice-list"></div>
+        <button type="button" class="link-btn" id="btn-recognize">Нито един — разпознай всички фигури от снимката</button>
       </section>
 
       <section class="move-card" id="move-card" aria-live="polite">
@@ -176,7 +188,7 @@
   <dialog class="sheet sheet-wide" id="editor-dialog" aria-labelledby="editor-title">
     <form method="dialog" class="sheet-body editor">
       <h2 id="editor-title">Задай позиция</h2>
-      <p class="sheet-note">Избери фигура и докосни поле. Повторно докосване със същата фигура маха фигурата. „Сканирай от снимката“ отбелязва с кръгове къде има бели и черни фигури.</p>
+      <p class="sheet-note">Избери фигура и докосни поле. Повторно докосване със същата фигура маха фигурата. „Разпознай от снимката“ чете всички фигури с невронна мрежа — после поправи грешките.</p>
       <div class="editor-grid">
         <div class="editor-board" id="editor-board"></div>
         <div class="editor-side">
@@ -191,7 +203,7 @@
           <div class="editor-buttons">
             <button type="button" class="btn btn-quiet" id="ed-start">Начална позиция</button>
             <button type="button" class="btn btn-quiet" id="ed-clear">Изчисти</button>
-            <button type="button" class="btn btn-quiet" id="ed-scan">Сканирай от снимката</button>
+            <button type="button" class="btn btn-quiet" id="ed-scan">Разпознай от снимката</button>
           </div>
           <label class="field">
             <span>FEN</span>

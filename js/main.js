@@ -11,7 +11,8 @@ import { Overlay } from './overlay.js';
 import { sampleBoard, scanOccupancy } from './vision.js';
 import { detectBoard } from './detect.js';
 import { boardHomography } from './geometry.js';
-import { interpretPhoto } from './photo.js';
+import { interpretPhoto, labelsOf } from './photo.js';
+import { loadPieceNet, recognizeCells, chooseRotation } from './pieces-nn.js';
 
 const $ = (id) => document.getElementById(id);
 const START_FEN = new Chess().fen();
@@ -349,8 +350,67 @@ async function analyzePhoto({ corners = null } = {}) {
     const t0 = performance.now();
     const res = interpretPhoto(img, c, state.game.fen(), { rotation: null, userColor: state.userColor, prevDesc: state.prevDesc, prevCorners: state.prevCorners });
     console.info('[photo]', res.ranked.slice(0, 3).map((r) => `${r.moves.join(' ') || '—'} (${r.score.toFixed(1)})`).join(' | '), `${Math.round(performance.now() - t0)} ms`);
-    if (res.confident) applyInterpretation(res.ranked[0], c, res.descs);
+    // A photo that does not look like the known game at all (a game already
+    // under way, or many moves since the last photo): read every piece instead.
+    const top = res.ranked[0];
+    const seen = scanOccupancy(res.descs[top.rotation]);
+    const lab = labelsOf(new Chess(top.fen).board());
+    let mismatch = 0;
+    for (let s = 0; s < 64; s++) if (!!seen[s] !== !!lab[s]) mismatch++;
+    const firstPhoto = state.game.history().length === 0 && !state.prevDesc;
+    console.info('[photo] occupancy mismatch', mismatch);
+    if (mismatch > (firstPhoto ? 5 : 10)) {
+      state.busy = false;
+      await recognizeWholePosition(c, firstPhoto
+        ? 'Това не е началната позиция, затова разпознах всички фигури.'
+        : 'Снимката не съвпада с партията, затова разпознах всички фигури.');
+      return;
+    }
+    if (res.confident) applyInterpretation(top, c, res.descs);
     else showChoices(res.ranked.slice(0, 3), c, res.descs);
+  } finally {
+    state.busy = false;
+    updateUI();
+  }
+}
+
+/**
+ * Read the whole position from the photo with the neural networks, then let
+ * the player check it in the editor. Returns false if it could not run.
+ */
+async function recognizeWholePosition(corners, note = '', { inEditor = false } = {}) {
+  if (state.busy) return false;
+  state.busy = true;
+  updateUI();
+  hideChoices();
+  const say = (text) => { if (inEditor) $('ed-error').textContent = text; else setStatus('busy', text); };
+  try {
+    say('Зареждам невронната мрежа…');
+    await loadPieceNet((f) => say(`Зареждам невронната мрежа… ${Math.round(f * 100)}% (само първия път, ~35 MB)`));
+    const img = photoPixels(1200);
+    const t0 = performance.now();
+    const cells = await recognizeCells(img, corners, { onProgress: (f) => say(`Разпознавам фигурите… ${Math.round(f * 100)}%`) });
+    const best = chooseRotation(cells, corners, img.w, img.h, rotationFromViewpoint(corners));
+    console.info('[nn]', `${Math.round(performance.now() - t0)} ms, rotation ${best.rot}`);
+    overlay.corners = corners;
+    overlay.rotation = best.rot;
+    overlay.arrows = []; overlay.squares = [];
+    overlay.draw();
+    const unsure = cells.filter((c) => c.occupied && c.pPiece < 0.6).length;
+    setStatus('ok', 'Провери разпознатата позиция');
+    openEditor({
+      board: best.board,
+      turn: state.userColor,
+      rotation: best.rot,
+      corners,
+      note: `${note ? note + ' ' : ''}Провери я и поправи грешките (избери фигура и докосни полето), после натисни „Използвай позицията“.${unsure ? ` Не съм сигурен за ${unsure} ${unsure === 1 ? 'фигура' : 'фигури'}.` : ''}`,
+    });
+    return true;
+  } catch (e) {
+    console.error(e);
+    const msg = 'Невронната мрежа не успя да се зареди. Провери интернета и опитай пак, или подреди позицията ръчно.';
+    if (inEditor) $('ed-error').textContent = msg; else { setStatus('alert', msg); toast(msg, { ms: 6000 }); }
+    return false;
   } finally {
     state.busy = false;
     updateUI();
@@ -455,6 +515,7 @@ function showChoices(list, corners, descs) {
   });
   overlay.corners = corners;
   state.choiceList = list;
+  state.choiceCorners = corners;
   previewChoice(list[0]);
   box.hidden = false;
   setStatus('alert', 'Не съм сигурен кой ход е изигран — избери');
@@ -784,7 +845,8 @@ function setStatus(kind, text) {
 
 /* ---------------- editor ---------------- */
 let editorView, editorBoard, editorTool = 'wP';
-function openEditor() {
+let editorPending = null;   // { rotation, corners } of a recognised photo
+function openEditor(opts = {}) {
   const dlg = $('editor-dialog');
   if (!editorView) {
     editorView = new BoardView($('editor-board'), { onEditSquare: (sq) => editSquare(sq) });
@@ -828,12 +890,14 @@ function openEditor() {
       if (!editorFen().ok) { e.preventDefault(); $('ed-error').textContent = editorFen().error; }
     });
   }
-  editorBoard = state.game.board().map((r) => r.map((p) => (p ? { ...p } : null)));
+  editorBoard = (opts.board || state.game.board()).map((r) => r.map((p) => (p ? { ...p } : null)));
   editorMarks = {};
-  document.querySelector(`input[name="ed-turn"][value="${state.game.turn()}"]`).checked = true;
+  editorPending = opts.rotation !== undefined ? { rotation: opts.rotation, corners: opts.corners } : null;
+  document.querySelector(`input[name="ed-turn"][value="${opts.turn || state.game.turn()}"]`).checked = true;
   editorView.orientation = state.userColor;
   renderEditor();
-  dlg.showModal();
+  if (opts.note) $('ed-error').textContent = opts.note + (editorFen().ok ? '' : ' ' + editorFen().error);
+  if (!dlg.open) dlg.showModal();
   $('palette').querySelector('[aria-checked="true"]')?.focus();
 }
 
@@ -891,11 +955,14 @@ function renderEditor() {
   editorView.update({ board: editorBoard, marks: editorMarks, arrows: [], lastMove: null, check: null });
 }
 
-function scanIntoEditor() {
+async function scanIntoEditor() {
   if (!state.frozen || !overlay.corners) {
     $('ed-error').textContent = 'Първо снимай дъската, после сканирай.';
     return;
   }
+  const ok = await recognizeWholePosition(overlay.corners, '', { inEditor: true });
+  if (ok) return;
+  // fallback without the networks: mark where white and black pieces stand
   const img = photoPixels();
   const rot = state.calib?.rotation ?? rotationFromViewpoint(overlay.corners);
   const desc = sampleBoard(img, boardHomography(overlay.corners, rot, img.w, img.h));
@@ -912,10 +979,18 @@ function applyEditor() {
   if (!v.ok) return;
   newGame({ fen: v.fen });
   if (state.frozen && overlay.corners) {
-    state.calib = { corners: overlay.corners, rotation: state.calib?.rotation ?? rotationFromViewpoint(overlay.corners) };
-    overlay.rotation = state.calib.rotation;
+    const corners = editorPending?.corners || overlay.corners;
+    const rotation = editorPending?.rotation ?? state.calib?.rotation ?? rotationFromViewpoint(corners);
+    state.calib = { corners, rotation };
+    overlay.corners = corners;
+    overlay.rotation = rotation;
+    // this photo shows the new position: the next photo is compared with it
+    const img = photoPixels();
+    state.prevDesc = sampleBoard(img, boardHomography(corners, rotation, img.w, img.h));
+    state.prevCorners = corners;
     drawOverlayMarks();
   }
+  editorPending = null;
 }
 
 /* ---------------- wiring ---------------- */
@@ -952,6 +1027,7 @@ $('btn-played').onclick = () => {
   toast('Записах хода. Снимай отново, когато противникът изиграе своя.');
 };
 $('btn-edit').onclick = () => openEditor();
+$('btn-recognize').onclick = () => recognizeWholePosition(state.choiceCorners || overlay.corners);
 $('btn-undo').onclick = () => undoMove();
 $('btn-copy-pgn').onclick = async () => {
   const pgn = state.game.pgn() || '*';
