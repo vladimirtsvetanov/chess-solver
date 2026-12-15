@@ -1,4 +1,6 @@
-// Шахматно око — main controller. Wires camera → vision → tracker → engine → UI.
+// Шахматно око — main controller.
+// Camera viewfinder → photo → find the board → read the position against the
+// last known one → Stockfish → best move drawn on the photo.
 
 import { Chess, validateFen } from '../vendor/chess.js';
 import { Camera } from './camera.js';
@@ -6,35 +8,33 @@ import { DemoCamera } from './demo.js';
 import { Engine } from './engine.js';
 import { BoardView, PIECE_URL } from './board-view.js';
 import { Overlay } from './overlay.js';
-import { MoveTracker, awayDirection } from './tracker.js';
-import { FrameGrabber, sampleBoard, scanOccupancy, detectOrientation } from './vision.js';
+import { sampleBoard, scanOccupancy } from './vision.js';
 import { detectBoard } from './detect.js';
 import { boardHomography } from './geometry.js';
+import { interpretPhoto } from './photo.js';
 
 const $ = (id) => document.getElementById(id);
 const START_FEN = new Chess().fen();
+const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 
 /* ---------------- state ---------------- */
 const saved = JSON.parse(localStorage.getItem('cs.settings') || '{}');
-const settings = { time: '3000', lines: 3, sens: 'normal', grid: true, debug: false, sound: true, voice: false, ...saved };
+const settings = { time: '3000', lines: 3, grid: true, sound: true, voice: false, ...saved };
 const state = {
   userColor: localStorage.getItem('cs.color') || 'w',
   game: new Chess(),
-  calib: JSON.parse(localStorage.getItem('cs.calib') || 'null'),  // { corners, rotation }
-  source: null,          // 'camera' | 'demo'
-  live: false,
-  autoOrient: false,
-  lastDesc: null,
+  calib: null,           // { corners, rotation } of the current photo
+  source: null,          // 'camera' | 'demo' | 'upload'
+  live: false,           // viewfinder running
+  frozen: false,         // a photo is shown
+  busy: false,
   analysis: null,        // { fen, lines, done }
   spokenFen: null,
-  detecting: false,
-  detectTries: 0,
 };
 
 const video = $('video');
+const photoCanvas = $('photo');
 const camera = new Camera(video);
-const grabber = new FrameGrabber(480);
-const detectGrabber = new FrameGrabber(720);
 let demo = null;
 
 /* ---------------- UI components ---------------- */
@@ -45,20 +45,9 @@ const twin = new BoardView($('twin-board'), {
 });
 
 const overlay = new Overlay($('overlay'), {
-  onCornersChange: (corners, rotation) => setCalibration(corners, rotation, { keepEditing: true }),
+  onCornersChange: (corners, rotation) => { overlay.corners = corners; overlay.rotation = rotation; },
 });
 overlay.showGrid = settings.grid;
-
-const tracker = new MoveTracker(() => state.game, {
-  moves: (moves, info) => onTrackedMoves(moves, info),
-  status: (s, extra) => onTrackerStatus(s, extra),
-  rotate: (k) => {
-    if (!state.calib) return;
-    setCalibration(state.calib.corners, (state.calib.rotation + k) % 4, { keepTracker: true });
-    toast('Обърнах посоката на дъската — ходът пасва само така. Поле a1 е отбелязано във видеото.', { ms: 5000 });
-  },
-});
-tracker.sensitivity = settings.sens;
 
 const engine = new Engine();
 engine.multiPV = +settings.lines;
@@ -155,88 +144,22 @@ function uciToMove(fen, uci) {
   } catch { return null; }
 }
 
-/* ---------------- calibration ---------------- */
-function setCalibration(corners, rotation, { keepEditing = false, autoOrient = false, keepTracker = false } = {}) {
-  state.calib = corners ? { corners, rotation } : null;
-  if (state.calib) localStorage.setItem('cs.calib', JSON.stringify(state.calib));
-  else localStorage.removeItem('cs.calib');
-  overlay.corners = corners;
-  overlay.rotation = rotation;
-  if (!keepEditing) setEditing(false);
-  if (autoOrient) state.autoOrient = true;
-  if (!keepTracker) { updateAwayDirection(); tracker.reset(); }
-  overlay.draw();
-  updateSteps();
-  refreshAnalysisUI();
-}
-
-function updateAwayDirection() {
-  if (!state.calib) return;
-  const H = boardHomography(state.calib.corners, state.calib.rotation, video.videoWidth || 1280, video.videoHeight || 720);
-  if (H) tracker.setAwayDirection(...awayDirection(H));
-}
-
-function setEditing(on) {
-  overlay.editing = on;
-  $('stage').classList.toggle('editing', on);
-  $('btn-corners').setAttribute('aria-pressed', String(on));
-  $('btn-corners').querySelector('span').textContent = on ? 'Готово' : 'Нагласи ъглите';
-  if (!on && state.calib) tracker.reset();
-  overlay.draw();
-  updateStatus();
-}
-
-function defaultCorners() {
-  const vw = video.videoWidth || 4, vh = video.videoHeight || 3;
-  const s = 0.7 * Math.min(vw, vh);
-  const hx = s / vw / 2, hy = s / vh / 2;
-  return [[0.5 - hx, 0.5 + hy], [0.5 + hx, 0.5 + hy], [0.5 + hx, 0.5 - hy], [0.5 - hx, 0.5 - hy]];
-}
-
-async function runDetection({ quiet = false } = {}) {
-  if (state.detecting || !state.live) return false;
-  state.detecting = true;
-  if (!quiet) $('btn-detect').disabled = true;
-  try {
-    await new Promise((r) => setTimeout(r, 30));
-    const img = detectGrabber.grab(video);
-    if (!img) return false;
-    const t0 = performance.now();
-    const res = detectBoard(img);
-    console.info('[detect]', res.error || `ok, ${res.inliers} точки`, `${Math.round(performance.now() - t0)} ms`);
-    if (res.corners) {
-      setCalibration(res.corners, 0, { autoOrient: true });
-      toast('Дъската е намерена. Ако мрежата не пасва точно, премести ъглите.');
-      return true;
-    }
-    if (!quiet) {
-      toast('Не намерих дъската. Премести четирите ъгъла на ръка върху ъглите на игралното поле.', { ms: 5000 });
-      if (!state.calib) setCalibration(defaultCorners(), 0, { autoOrient: true });
-      setEditing(true);
-    }
-    return false;
-  } finally {
-    state.detecting = false;
-    $('btn-detect').disabled = false;
-  }
-}
-
-/* ---------------- camera / demo ---------------- */
+/* ---------------- camera / photos ---------------- */
 async function startCamera(deviceId) {
   $('camera-error').hidden = true;
   if (!Camera.supported()) {
-    showCameraError('Този браузър не дава достъп до камера. Пробвай с Chrome, Safari, Edge или Firefox.');
+    showCameraError('Този браузър не дава достъп до камера. Можеш да избереш снимка от галерията.');
     return;
   }
   try {
     stopDemo();
     await camera.start(deviceId);
     state.source = 'camera';
-    await goLive();
+    goLive();
     fillCameraList();
   } catch (err) {
     console.error(err);
-    showCameraError(Camera.explain(err));
+    showCameraError(Camera.explain(err) + ' Можеш и да избереш готова снимка.');
   }
 }
 
@@ -263,9 +186,8 @@ async function startDemo() {
   const stream = await demo.start();
   await camera.attach(stream);
   state.source = 'demo';
-  // the demo starts from the initial position
   newGame({ quiet: true });
-  await goLive();
+  goLive();
   $('camera-select').hidden = true;
 }
 
@@ -273,46 +195,31 @@ function stopDemo() {
   if (demo) { demo.stop(); demo = null; }
 }
 
-async function goLive() {
-  state.live = true;
+function showStage() {
   $('welcome').hidden = true;
   $('stage-tools').hidden = false;
   $('stage-status').hidden = false;
-  $('stage').style.setProperty('--arn', (video.videoWidth / video.videoHeight || 4 / 3).toFixed(4));
-  if (state.calib && state.source === 'camera') {
-    overlay.corners = state.calib.corners;
-    overlay.rotation = state.calib.rotation;
-    updateAwayDirection();
-  } else {
-    overlay.corners = null;
-    state.calib = null;
-    // try to find the board automatically a few times
-    state.detectTries = 0;
-    const attempt = async () => {
-      if (!state.live || state.calib || overlay.editing) return;
-      state.detectTries++;
-      const ok = await runDetection({ quiet: state.detectTries < 4 });
-      if (!ok && state.detectTries < 4) setTimeout(attempt, 1200);
-    };
-    setTimeout(attempt, 900);
-  }
-  tracker.reset();
-  overlay.resize();
-  updateSteps();
-  updateStatus();
-  loop();
+}
+
+function goLive() {
+  state.live = true;
+  showStage();
+  unfreeze();
 }
 
 function stopLive() {
   state.live = false;
   camera.stop();
   stopDemo();
+  state.frozen = false;
+  photoCanvas.hidden = true;
+  video.hidden = false;
   $('welcome').hidden = false;
   $('stage-tools').hidden = true;
   $('stage-status').hidden = true;
   overlay.corners = null;
   overlay.draw();
-  updateSteps();
+  updateUI();
 }
 
 async function fillCameraList() {
@@ -331,85 +238,189 @@ async function fillCameraList() {
   } catch { sel.hidden = true; }
 }
 
-/* ---------------- frame loop ---------------- */
-let lastProc = 0, looping = false;
-function loop() {
-  if (looping) return;
-  looping = true;
-  const step = (now) => {
-    if (!state.live) { looping = false; return; }
-    if (now - lastProc >= 80) {
-      lastProc = now;
-      processFrame(now);
+function setAspect(w, h) {
+  $('stage').style.setProperty('--arn', (w / h || 4 / 3).toFixed(4));
+  overlay.resize();
+}
+
+/** Back to the viewfinder. */
+function unfreeze() {
+  state.frozen = false;
+  photoCanvas.hidden = true;
+  video.hidden = false;
+  overlay.corners = null;
+  setEditing(false);
+  hideChoices();
+  if (video.videoWidth) setAspect(video.videoWidth, video.videoHeight);
+  else video.addEventListener('loadedmetadata', () => setAspect(video.videoWidth, video.videoHeight), { once: true });
+  setStatus('idle', 'Насочи камерата към цялата дъска и снимай');
+  updateUI();
+}
+
+function freezeFrom(source, w, h) {
+  const scale = Math.min(1, 1600 / Math.max(w, h));
+  photoCanvas.width = Math.round(w * scale);
+  photoCanvas.height = Math.round(h * scale);
+  photoCanvas.getContext('2d').drawImage(source, 0, 0, photoCanvas.width, photoCanvas.height);
+  photoCanvas.hidden = false;
+  video.hidden = true;
+  state.frozen = true;
+  overlay.corners = null;
+  overlay.arrows = [];
+  overlay.squares = [];
+  setAspect(photoCanvas.width, photoCanvas.height);
+  updateUI();
+}
+
+async function takePhoto() {
+  if (!video.videoWidth || state.busy) return;
+  freezeFrom(video, video.videoWidth, video.videoHeight);
+  beep(1250, 0.05);
+  await analyzePhoto();
+}
+
+async function uploadPhoto(file) {
+  if (!file) return;
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    if (!state.live) { state.source = 'upload'; showStage(); }
+    freezeFrom(bmp, bmp.width, bmp.height);
+    await analyzePhoto();
+  } catch (err) {
+    console.error(err);
+    toast('Не успях да отворя тази снимка. Пробвай с JPG или PNG.');
+  }
+}
+
+/** Pixels of the frozen photo, downscaled for analysis. */
+function photoPixels(maxW = 960) {
+  const w = Math.min(maxW, photoCanvas.width), h = Math.round(photoCanvas.height * (w / photoCanvas.width));
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(photoCanvas, 0, 0, w, h);
+  return { data: ctx.getImageData(0, 0, w, h).data, w, h };
+}
+
+function defaultCorners() {
+  const w = photoCanvas.width || 4, h = photoCanvas.height || 3;
+  const s = 0.7 * Math.min(w, h);
+  const hx = s / w / 2, hy = s / h / 2;
+  return [[0.5 - hx, 0.5 + hy], [0.5 + hx, 0.5 + hy], [0.5 + hx, 0.5 - hy], [0.5 - hx, 0.5 - hy]];
+}
+
+/** Rotation that puts the player's own side at the bottom of the photo. */
+function rotationFromViewpoint(corners) {
+  let best = 0, bv = -Infinity;
+  corners.forEach(([x, y], i) => {
+    const v = state.userColor === 'w' ? y - x : x - y;   // a1 bottom-left for white, top-right for black
+    if (v > bv) { bv = v; best = i; }
+  });
+  return best;
+}
+
+async function analyzePhoto({ corners = null } = {}) {
+  if (state.busy) return;
+  state.busy = true;
+  updateUI();
+  try {
+    setStatus('busy', 'Търся дъската…');
+    await nextFrame();
+    const img = photoPixels();
+    let c = corners;
+    if (!c) {
+      const t0 = performance.now();
+      const det = detectBoard(img);
+      console.info('[detect]', det.error || `ok, ${det.inliers} точки`, `${Math.round(performance.now() - t0)} ms`);
+      c = det.corners || null;
     }
-    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback((t) => step(performance.now()));
-    else requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-
-function processFrame(now) {
-  if (!state.calib || overlay.editing || state.detecting) return;
-  const img = grabber.grab(video);
-  if (!img) return;
-  const H = boardHomography(state.calib.corners, state.calib.rotation, img.w, img.h);
-  if (!H) return;
-  const desc = sampleBoard(img, H, state.lastDesc && state.lastDesc.length ? state.lastDesc : undefined);
-  state.lastDesc = desc;
-  tracker.process(desc, now);
-  if (settings.debug) drawOverlayMarks();
-}
-
-/* ---------------- tracker events ---------------- */
-function onTrackerStatus(s, extra) {
-  if (s === 'watching' && extra.baseline && state.autoOrient) {
-    state.autoOrient = false;
-    if (state.game.fen() === START_FEN && state.lastDesc) maybeAutoOrient();
-  }
-  if (s === 'mismatch') {
-    toast('Виждам промяна, която не е позволен ход. Поправи фигурите или въведи хода на дигиталната дъска.', { ms: 6000, action: 'Приеми дъската', onAction: () => tracker.rebaseline() });
-  }
-  if (s === 'ambiguous' && extra.candidates) {
-    toast(`Неясен ход: ${extra.candidates.join(' или ')}. Въведи го на дигиталната дъска.`, { ms: 5000 });
-  }
-  updateStatus();
-  drawOverlayMarks();
-}
-
-function maybeAutoOrient() {
-  const img = grabber.grab(video);
-  if (!img) return;
-  const H0 = boardHomography(state.calib.corners, 0, img.w, img.h);
-  const desc0 = sampleBoard(img, H0);
-  const { rotation, confidence } = detectOrientation(desc0);
-  console.info('[orient]', rotation, confidence.toFixed(2));
-  if (confidence > 0.25 && rotation !== state.calib.rotation) {
-    setCalibration(state.calib.corners, rotation);
-    toast('Обърнах посоката: белите са от страната на поле a1.');
-  }
-}
-
-function onTrackedMoves(moves) {
-  for (const m of moves) {
-    let played;
-    try { played = state.game.move({ from: m.from, to: m.to, promotion: m.promotion || undefined }); } catch { played = null; }
-    if (!played) { tracker.rebaseline(); break; }
-    beep(played.color === state.userColor ? 660 : 880);
-    if (played.promotion) {
-      toast(`Произвеждане: ${PIECE_NAME[played.promotion]}. Друга фигура?`, {
-        ms: 7000, action: 'Смени', onAction: () => choosePromotion(played),
-      });
-    } else {
-      toast(`Разпознат ход: ${moveLabel(played)}`, { ms: 2200 });
+    if (!c) {
+      overlay.corners = state.calib?.corners || defaultCorners();
+      overlay.rotation = 0;
+      setEditing(true);
+      setStatus('alert', 'Не намерих дъската. Премести 4-те точки върху ъглите на полето и натисни „Анализирай“.');
+      return;
     }
+    overlay.corners = c;
+    overlay.rotation = rotationFromViewpoint(c);
+    overlay.draw();
+    setStatus('busy', 'Разпознавам позицията…');
+    await nextFrame();
+    const t0 = performance.now();
+    const res = interpretPhoto(img, c, state.game.fen(), { rotation: null, userColor: state.userColor, prevDesc: state.prevDesc, prevCorners: state.prevCorners });
+    console.info('[photo]', res.ranked.slice(0, 3).map((r) => `${r.moves.join(' ') || '—'} (${r.score.toFixed(1)})`).join(' | '), `${Math.round(performance.now() - t0)} ms`);
+    if (res.confident) applyInterpretation(res.ranked[0], c, res.descs);
+    else showChoices(res.ranked.slice(0, 3), c, res.descs);
+  } finally {
+    state.busy = false;
+    updateUI();
   }
-  if (demo && state.source === 'demo') demo.paused = false;
+}
+
+function describe(moves) {
+  if (!moves.length) return 'Нищо не е изиграно';
+  const g = new Chess(state.game.fen());
+  let no = g.moveNumber();
+  return moves.map((san, i) => {
+    const color = g.turn();
+    g.move(san);
+    const prefix = color === 'w' ? `${no}. ` : i === 0 ? `${no}… ` : '';
+    if (color === 'b') no++;
+    return prefix + san;
+  }).join(' ');
+}
+
+function applyInterpretation(r, corners, descs) {
+  hideChoices();
+  state.prevDesc = descs?.[r.rotation] || null;   // this photo becomes the reference for the next one
+  state.prevCorners = corners;
+  const text = describe(r.moves);
+  for (const san of r.moves) state.game.move(san);
+  state.calib = { corners, rotation: r.rotation };
+  overlay.corners = corners;
+  overlay.rotation = r.rotation;
+  beep(880);
+  toast(r.moves.length ? `Разпознах: ${text}` : 'Позицията не се е променила.', { ms: 3500 });
+  setStatus('ok', 'Позицията е разпозната');
   onPositionChanged();
 }
 
-function moveLabel(m) {
-  const num = Math.ceil(state.game.history().length / 2);
-  return `${num}.${m.color === 'b' ? '..' : ''} ${m.san}`;
+function showChoices(list, corners, descs) {
+  const box = $('choices');
+  const wrap = $('choice-list');
+  wrap.textContent = '';
+  for (const r of list) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn btn-quiet choice';
+    b.textContent = describe(r.moves);
+    b.onclick = () => applyInterpretation(r, corners, descs);
+    wrap.append(b);
+  }
+  box.hidden = false;
+  setStatus('alert', 'Не съм сигурен кой ход е изигран — избери');
+  box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function hideChoices() { $('choices').hidden = true; }
+
+function setEditing(on) {
+  overlay.editing = on;
+  $('stage').classList.toggle('editing', on);
+  $('btn-corners').setAttribute('aria-pressed', String(on));
+  $('btn-corners').querySelector('span').textContent = on ? 'Анализирай' : 'Нагласи ъглите';
+  overlay.draw();
+}
+
+/* ---------------- game actions ---------------- */
+function manualMove(from, to, promo) {
+  const g = state.game;
+  const options = g.moves({ square: from, verbose: true }).filter((m) => m.to === to);
+  if (!options.length) return;
+  const m = g.move({ from, to, promotion: options.some((o) => o.promotion) ? (promo || 'q') : undefined });
+  state.prevDesc = null;   // the last photo no longer shows the known position
+  if (m.promotion) toast('Произвеждане: Дама.', { action: 'Смени', onAction: () => choosePromotion(m), ms: 6000 });
+  onPositionChanged();
 }
 
 function choosePromotion(played) {
@@ -421,33 +432,22 @@ function choosePromotion(played) {
   onPositionChanged();
 }
 
-/* ---------------- game actions ---------------- */
-function manualMove(from, to, promo) {
-  const g = state.game;
-  const options = g.moves({ square: from, verbose: true }).filter((m) => m.to === to);
-  if (!options.length) return;
-  const m = g.move({ from, to, promotion: options.some((o) => o.promotion) ? (promo || 'q') : undefined });
-  tracker.rebaseline();
-  if (m.promotion) toast('Произвеждане: Дама.', { action: 'Смени', onAction: () => choosePromotion(m), ms: 6000 });
-  onPositionChanged();
-}
-
 function newGame({ quiet = false, fen = START_FEN } = {}) {
   state.game = new Chess(fen);
   state.analysis = null;
   state.spokenFen = null;
-  tracker.reset();
-  if (fen === START_FEN && state.calib) state.autoOrient = true;
+  state.prevDesc = null;
+  hideChoices();
   demo?.reset(fen === START_FEN ? undefined : fen);
-  if (!quiet) toast(fen === START_FEN ? 'Нова партия. Подреди началната позиция и задръж дъската неподвижна за миг.' : 'Позицията е зададена. Камерата следи от тук нататък.');
+  if (!quiet) toast(fen === START_FEN ? 'Нова партия от началната позиция. Снимай дъската.' : 'Позицията е зададена. Снимай дъската след следващия ход.');
   onPositionChanged();
 }
 
 function undoMove() {
   const m = state.game.undo();
   if (!m) return;
-  tracker.rebaseline();
-  toast(`Върнах ${m.san}. Върни го и на истинската дъска.`, { ms: 4000 });
+  state.prevDesc = null;
+  toast(`Върнах ${m.san}.`, { ms: 3000 });
   onPositionChanged();
 }
 
@@ -470,7 +470,7 @@ function onPositionChanged() {
   renderBoard();
   renderMoves();
   refreshAnalysisUI();
-  updateSteps();
+  updateUI();
 }
 
 engine.onUpdate((ev) => {
@@ -540,7 +540,7 @@ function refreshAnalysisUI() {
     return;
   }
   if (g.turn() !== state.userColor) {
-    setWait('Ход на противника', 'Чакам противника да изиграе своя ход на дъската.');
+    setWait('Ход на противника', 'Изчакай противника да изиграе и снимай дъската отново.');
     return;
   }
   card.classList.remove('waiting');
@@ -630,12 +630,10 @@ function refreshAnalysisUI() {
 
 function drawOverlayMarks() {
   const squares = [];
-  if (tracker.state === 'mismatch' || settings.debug) {
-    for (const s of tracker.changed || []) squares.push({ sq: String.fromCharCode(97 + (s & 7)) + ((s >> 3) + 1), kind: 'alert' });
-  }
   const best = overlay.arrows[0];
   if (best) squares.push({ sq: best.from, kind: 'from' }, { sq: best.to, kind: 'to' });
   overlay.squares = squares;
+  if (!state.frozen) { overlay.arrows = []; overlay.squares = []; }
   overlay.draw();
 }
 
@@ -698,41 +696,31 @@ function renderMoves() {
   list.scrollTop = list.scrollHeight;
 }
 
-function updateSteps() {
+function updateUI() {
+  const live = state.live, frozen = state.frozen;
+  $('btn-shoot').hidden = !live || frozen;
+  $('btn-retake').hidden = !live || !frozen;
+  $('btn-corners').hidden = !frozen;
+  $('btn-stop').hidden = !live;
+  $('camera-select').hidden = !live || state.source !== 'camera' || $('camera-select').options.length < 2;
+  $('btn-shoot').disabled = state.busy;
   const steps = document.querySelectorAll('#setup-steps li');
-  const done = {
-    camera: state.live,
-    board: state.live && !!state.calib && !overlay.editing,
-    position: state.live && !!state.calib && !!tracker.ref,
-  };
-  $('setup-steps').classList.toggle('all-done', done.camera && done.board && done.position);
+  const done = { camera: live || state.source === 'upload', photo: !!state.calib, move: state.game.history().length > 0 };
+  $('setup-steps').classList.toggle('all-done', done.camera && done.photo && done.move);
   let activeSet = false;
   steps.forEach((li) => {
     const k = li.dataset.step;
-    li.classList.toggle('done', done[k]);
+    li.classList.toggle('done', !!done[k]);
     const active = !done[k] && !activeSet;
     li.classList.toggle('active', active);
     if (active) activeSet = true;
   });
 }
 
-const STATUS_TEXT = {
-  waiting: 'Задръж дъската неподвижна…',
-  watching: 'Следя дъската',
-  moving: 'Движение — изчаквам',
-  obstructed: 'Нещо закрива дъската',
-  mismatch: 'Не разпознах хода',
-  ambiguous: 'Неясен ход',
-};
-function updateStatus() {
+function setStatus(kind, text) {
   const el = $('stage-status');
-  let s = tracker.state, text = STATUS_TEXT[s] || '';
-  if (!state.calib) { s = 'idle'; text = state.detecting ? 'Търся дъската…' : 'Нагласи дъската'; }
-  else if (overlay.editing) { s = 'idle'; text = 'Премести ъглите върху ъглите на полето'; }
-  else if (!tracker.ref) { s = 'waiting'; text = STATUS_TEXT.waiting; }
-  el.dataset.state = s;
+  el.dataset.state = kind;
   $('status-text').textContent = text;
-  updateSteps();
 }
 
 /* ---------------- editor ---------------- */
@@ -845,15 +833,18 @@ function renderEditor() {
 }
 
 function scanIntoEditor() {
-  if (!state.live || !state.calib || !state.lastDesc) {
-    $('ed-error').textContent = 'Пусни камерата и нагласи дъската, за да сканирам.';
+  if (!state.frozen || !overlay.corners) {
+    $('ed-error').textContent = 'Първо снимай дъската, после сканирай.';
     return;
   }
-  const occ = scanOccupancy(state.lastDesc);
+  const img = photoPixels();
+  const rot = state.calib?.rotation ?? rotationFromViewpoint(overlay.corners);
+  const desc = sampleBoard(img, boardHomography(overlay.corners, rot, img.w, img.h));
+  const occ = scanOccupancy(desc);
   editorMarks = {};
   occ.forEach((c, i) => { if (c) editorMarks[String.fromCharCode(97 + (i & 7)) + ((i >> 3) + 1)] = c; });
   const n = Object.keys(editorMarks).length;
-  $('ed-error').textContent = n ? `Виждам ${n} фигури. Постави ги по кръговете — бял кръг е бяла фигура, черен — черна.` : 'Не виждам фигури на дъската.';
+  $('ed-error').textContent = n ? `Виждам ${n} фигури. Постави ги по кръговете — бял кръг е бяла фигура, черен — черна.` : 'Не виждам фигури на снимката.';
   renderEditor();
 }
 
@@ -861,6 +852,11 @@ function applyEditor() {
   const v = editorFen();
   if (!v.ok) return;
   newGame({ fen: v.fen });
+  if (state.frozen && overlay.corners) {
+    state.calib = { corners: overlay.corners, rotation: state.calib?.rotation ?? rotationFromViewpoint(overlay.corners) };
+    overlay.rotation = state.calib.rotation;
+    drawOverlayMarks();
+  }
 }
 
 /* ---------------- wiring ---------------- */
@@ -875,15 +871,17 @@ document.querySelectorAll('.side-switch button').forEach((b) => b.addEventListen
 $('btn-camera').onclick = () => startCamera();
 $('btn-demo').onclick = () => startDemo();
 $('btn-stop').onclick = () => stopLive();
-$('btn-detect').onclick = () => runDetection();
+$('btn-shoot').onclick = () => takePhoto();
+$('btn-retake').onclick = () => unfreeze();
+for (const id of ['file-input', 'file-input-welcome']) {
+  $(id).addEventListener('change', (e) => { uploadPhoto(e.target.files[0]); e.target.value = ''; });
+}
 $('btn-corners').onclick = () => {
-  if (!overlay.editing && !state.calib) setCalibration(defaultCorners(), 0, { keepEditing: true, autoOrient: true });
-  setEditing(!overlay.editing);
-};
-$('btn-rotate').onclick = () => {
-  if (!state.calib) return;
-  setCalibration(state.calib.corners, (state.calib.rotation + 1) % 4, { keepEditing: overlay.editing });
-  toast('Завъртях дъската на 90°. Поле a1 е отбелязано във видеото.');
+  if (!state.frozen) return;
+  if (overlay.editing) { setEditing(false); analyzePhoto({ corners: overlay.corners }); return; }
+  if (!overlay.corners) overlay.corners = defaultCorners();
+  setEditing(true);
+  setStatus('idle', 'Премести 4-те точки върху ъглите на игралното поле');
 };
 $('camera-select').onchange = (e) => startCamera(e.target.value);
 $('btn-new').onclick = () => newGame();
@@ -892,7 +890,7 @@ $('btn-played').onclick = () => {
   if (!best || state.analysis.fen !== state.game.fen()) return;
   const uci = best.pv[0];
   manualMove(uci.slice(0, 2), uci.slice(2, 4), uci[4]);
-  toast('Записах хода. Камерата продължава да следи от тук.');
+  toast('Записах хода. Снимай отново, когато противникът изиграе своя.');
 };
 $('btn-edit').onclick = () => openEditor();
 $('btn-undo').onclick = () => undoMove();
@@ -906,9 +904,7 @@ $('btn-copy-pgn').onclick = async () => {
 $('btn-settings').onclick = () => {
   $('set-time').value = settings.time;
   $('set-lines').value = String(settings.lines);
-  $('set-sens').value = settings.sens;
   $('set-grid').checked = settings.grid;
-  $('set-debug').checked = settings.debug;
   $('set-sound').checked = settings.sound;
   $('set-voice').checked = settings.voice;
   $('settings-dialog').showModal();
@@ -922,21 +918,21 @@ $('set-lines').onchange = (e) => {
   engine.setMultiPV(settings.lines);
   if (state.analysis) { state.analysis = null; onPositionChanged(); }
 };
-$('set-sens').onchange = (e) => { settings.sens = e.target.value; tracker.sensitivity = settings.sens; saveSettings(); };
 $('set-grid').onchange = (e) => { settings.grid = e.target.checked; overlay.showGrid = settings.grid; overlay.draw(); saveSettings(); };
-$('set-debug').onchange = (e) => { settings.debug = e.target.checked; saveSettings(); drawOverlayMarks(); };
 $('set-sound').onchange = (e) => { settings.sound = e.target.checked; saveSettings(); };
 $('set-voice').onchange = (e) => { settings.voice = e.target.checked; saveSettings(); };
 
 document.addEventListener('keydown', (e) => {
   if (e.target.matches('input, select, textarea') || document.querySelector('dialog[open]')) return;
   if (e.key === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undoMove(); }
+  if ((e.key === ' ' || e.key === 'Enter') && state.live && !state.frozen && e.target === document.body) { e.preventDefault(); takePhoto(); }
 });
 
 window.addEventListener('resize', () => overlay.resize());
 
 /* ---------------- boot ---------------- */
 setUserColor(state.userColor);
+updateUI();
 engine.init().catch((err) => {
   console.error(err);
   $('mc-engine').textContent = 'Stockfish не се зареди — отвори сайта през уеб сървър (виж README).';
@@ -944,4 +940,4 @@ engine.init().catch((err) => {
 if (new URLSearchParams(location.search).has('demo')) startDemo();
 
 // expose for debugging in the console
-window.chessEye = { state, tracker, engine, overlay, settings, get demo() { return demo; } };
+window.chessEye = { state, engine, overlay, settings, takePhoto, get demo() { return demo; } };

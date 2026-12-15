@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#12302a">
-  <meta name="description" content="Насочи камерата към шахматната дъска и виж най-добрия ход на живо. Stockfish 19 в браузъра, без качване на снимки.">
-  <title>Шахматно око — най-добрият ход на живо от камерата</title>
+  <meta name="description" content="Снимай шахматната дъска и виж най-добрия ход. Stockfish 19 в браузъра — снимките не напускат телефона.">
+  <title>Шахматно око — снимай дъската, виж най-добрия ход</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/golos-text-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
@@ -37,6 +37,7 @@
     <section class="stage-col" aria-label="Камера">
       <div class="stage" id="stage">
         <video id="video" playsinline muted autoplay></video>
+        <canvas id="photo" hidden></canvas>
         <canvas id="overlay" aria-hidden="true"></canvas>
         <div class="stage-status" id="stage-status" hidden>
           <span class="status-dot"></span><span id="status-text"></span>
@@ -44,14 +45,18 @@
 
         <div class="welcome" id="welcome">
           <div class="welcome-inner">
-            <h1>Насочи камерата към дъската. Най-добрият ход ще легне върху нея.</h1>
-            <p>Сайтът следи партията на живо, разпознава всеки изигран ход и смята с Stockfish 19 — само за твоите фигури.</p>
+            <h1>Снимай дъската. Ще ти покажа най-добрия ход върху снимката.</h1>
+            <p>При всяка нова снимка разпознавам какво е изиграно от предишната и смятам със Stockfish 19 — само за твоите фигури.</p>
             <div class="welcome-actions">
               <button type="button" class="btn btn-primary btn-lg" id="btn-camera">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
                 Разреши камерата
               </button>
-              <button type="button" class="btn btn-ghost btn-lg" id="btn-demo">Пробвай с демо камера</button>
+              <label class="btn btn-ghost btn-lg file-btn">
+                <input type="file" accept="image/*" id="file-input-welcome" class="visually-hidden">
+                Избери снимка
+              </label>
+              <button type="button" class="link-btn" id="btn-demo">Пробвай с демо камера</button>
             </div>
             <p class="welcome-note">Видеото се обработва само в твоя браузър. Нищо не се записва и не се изпраща.</p>
             <p class="welcome-error" id="camera-error" role="alert" hidden></p>
@@ -60,21 +65,26 @@
       </div>
 
       <div class="stage-tools" id="stage-tools" hidden>
-        <button type="button" class="btn btn-quiet" id="btn-detect" title="Автоматично намиране на дъската">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 9h6v6H9z" fill="currentColor" opacity=".55"/></svg>
-          <span>Намери дъската</span>
+        <button type="button" class="btn btn-primary btn-shoot" id="btn-shoot">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="currentColor"/></svg>
+          <span>Снимай дъската</span>
         </button>
-        <button type="button" class="btn btn-quiet" id="btn-corners" aria-pressed="false" title="Премести ъглите на ръка">
+        <button type="button" class="btn btn-primary btn-shoot" id="btn-retake" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <span>Нова снимка</span>
+        </button>
+        <label class="btn btn-quiet file-btn" title="Избери снимка от галерията">
+          <input type="file" accept="image/*" id="file-input" class="visually-hidden">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span>Галерия</span>
+        </label>
+        <button type="button" class="btn btn-quiet" id="btn-corners" aria-pressed="false" title="Премести ъглите на ръка" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 1-1 11-11-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6" cy="6" r="2" fill="currentColor"/><circle cx="18" cy="7" r="2" fill="currentColor"/><circle cx="17" cy="18" r="2" fill="currentColor"/><circle cx="6" cy="17" r="2" fill="currentColor"/></svg>
           <span>Нагласи ъглите</span>
         </button>
-        <button type="button" class="btn btn-quiet" id="btn-rotate" title="Завърти посоката на дъската с 90°">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Завърти</span>
-        </button>
         <label class="select-wrap" title="Избор на камера">
           <span class="visually-hidden">Камера</span>
-          <select id="camera-select"></select>
+          <select id="camera-select" hidden></select>
         </label>
         <button type="button" class="btn btn-quiet" id="btn-stop" title="Спри камерата">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
@@ -82,14 +92,20 @@
         </button>
       </div>
 
-      <ol class="setup-steps" id="setup-steps" aria-label="Подготовка">
-        <li data-step="camera"><span class="step-mark"></span><div><strong>Камера</strong><span>Сложи телефона или камерата неподвижно, по възможност отгоре.</span></div></li>
-        <li data-step="board"><span class="step-mark"></span><div><strong>Дъска</strong><span>Цялата дъска трябва да е в кадър. Намирам я сам, а ъглите могат да се местят.</span></div></li>
-        <li data-step="position"><span class="step-mark"></span><div><strong>Позиция</strong><span>Подреди началната позиция или задай своя. После играй — ходовете се разпознават сами.</span></div></li>
+      <ol class="setup-steps" id="setup-steps" aria-label="Как се използва">
+        <li data-step="camera"><span class="step-mark"></span><div><strong>Камера</strong><span>Разреши камерата или избери снимка от галерията.</span></div></li>
+        <li data-step="photo"><span class="step-mark"></span><div><strong>Първа снимка</strong><span>Снимай началната позиция с цялата дъска в кадър. За друга позиция първо я задай с „Задай позиция“.</span></div></li>
+        <li data-step="move"><span class="step-mark"></span><div><strong>След всеки ход</strong><span>Когато противникът отговори, снимай пак. Разпознавам и твоя, и неговия ход.</span></div></li>
       </ol>
     </section>
 
     <aside class="rail" aria-label="Анализ">
+      <section class="choices" id="choices" hidden aria-live="polite">
+        <h2>Кой ход беше изигран?</h2>
+        <p>Снимката пасва на няколко варианта. Избери верния или въведи хода на дъската по-долу.</p>
+        <div class="choice-list" id="choice-list"></div>
+      </section>
+
       <section class="move-card" id="move-card" aria-live="polite">
         <div class="mc-head">
           <span class="mc-title" id="mc-title">Твоят ход</span>
@@ -149,16 +165,7 @@
           <option value="3" selected>Три варианта</option>
         </select>
       </label>
-      <label class="field">
-        <span>Чувствителност на разпознаването</span>
-        <select id="set-sens">
-          <option value="low">Ниска — силна светлина, сенки</option>
-          <option value="normal" selected>Нормална</option>
-          <option value="high">Висока — контрастни фигури, слаба светлина</option>
-        </select>
-      </label>
-      <label class="toggle"><input type="checkbox" id="set-grid" checked><span>Мрежа върху видеото</span></label>
-      <label class="toggle"><input type="checkbox" id="set-debug"><span>Показвай квадратите, в които виждам промяна</span></label>
+      <label class="toggle"><input type="checkbox" id="set-grid" checked><span>Мрежа върху снимката</span></label>
       <label class="toggle"><input type="checkbox" id="set-sound" checked><span>Звук при разпознат ход</span></label>
       <label class="toggle"><input type="checkbox" id="set-voice"><span>Казвай най-добрия ход на глас</span></label>
       <p class="sheet-note" id="engine-info"></p>
@@ -169,7 +176,7 @@
   <dialog class="sheet sheet-wide" id="editor-dialog" aria-labelledby="editor-title">
     <form method="dialog" class="sheet-body editor">
       <h2 id="editor-title">Задай позиция</h2>
-      <p class="sheet-note">Избери фигура и докосни поле. Повторно докосване със същата фигура маха фигурата. Кръговете показват къде камерата вижда бяла или черна фигура.</p>
+      <p class="sheet-note">Избери фигура и докосни поле. Повторно докосване със същата фигура маха фигурата. „Сканирай от снимката“ отбелязва с кръгове къде има бели и черни фигури.</p>
       <div class="editor-grid">
         <div class="editor-board" id="editor-board"></div>
         <div class="editor-side">
@@ -184,7 +191,7 @@
           <div class="editor-buttons">
             <button type="button" class="btn btn-quiet" id="ed-start">Начална позиция</button>
             <button type="button" class="btn btn-quiet" id="ed-clear">Изчисти</button>
-            <button type="button" class="btn btn-quiet" id="ed-scan">Сканирай от камерата</button>
+            <button type="button" class="btn btn-quiet" id="ed-scan">Сканирай от снимката</button>
           </div>
           <label class="field">
             <span>FEN</span>

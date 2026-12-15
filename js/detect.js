@@ -233,8 +233,17 @@ function chooseWindow(lat, g, w, h) {
       alt(Array.from({ length: 8 }, (_, k) => [oi + k, oj + 8])) +
       alt(Array.from({ length: 8 }, (_, k) => [oi - 1, oj + k])) +
       alt(Array.from({ length: 8 }, (_, k) => [oi + 8, oj + k]))) / 4;
-    const score = inside - ring - outsideImg * 4;
-    (chooseWindow.debug ||= []).push({ oi, oj, inside: +inside.toFixed(1), ring: +ring.toFixed(1), outsideImg });
+    // the 7x7 inner grid points must be true X-corners; the window's own
+    // border (board edge against the frame) must not be — pieces can hide
+    // the checker pattern of a full back rank, but not a whole row of corners
+    let xIn = 0, xEdge = 0;
+    for (let b = oj; b <= oj + 8; b++) for (let a = oi; a <= oi + 8; a++) {
+      const edge = a === oi || a === oi + 8 || b === oj || b === oj + 8;
+      const [x, y] = applyH(Hinv, a, b);
+      if (xCornerStrength(g, w, h, x, y) > 0) edge ? xEdge++ : xIn++;
+    }
+    const score = inside - ring - outsideImg * 4 + 1.5 * xIn - 2 * xEdge;
+    (chooseWindow.debug ||= []).push({ oi, oj, inside: +inside.toFixed(1), ring: +ring.toFixed(1), outsideImg, xIn, xEdge });
     if (!best || score > best.score) best = { oi, oj, score };
   }
   if (!best) return null;
