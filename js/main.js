@@ -385,18 +385,77 @@ function applyInterpretation(r, corners, descs) {
   onPositionChanged();
 }
 
+const PIECE_WORD = { p: ['пешка', 'f'], n: ['кон', 'm'], b: ['офицер', 'm'], r: ['топ', 'm'], q: ['дама', 'f'], k: ['цар', 'm'] };
+const colourWord = (c, type) => (PIECE_WORD[type][1] === 'f' ? (c === 'w' ? 'Бяла' : 'Черна') : (c === 'w' ? 'Бял' : 'Черен'));
+
+/** One move in plain words: "Бял кон от g1 на f3, взима черната пешка". */
+function moveInWords(m) {
+  const side = m.color === 'w' ? 'Белите' : 'Черните';
+  let text;
+  if (m.flags.includes('k')) text = `${side} правят малка рокада`;
+  else if (m.flags.includes('q')) text = `${side} правят голяма рокада`;
+  else {
+    text = `${colourWord(m.color, m.piece)} ${PIECE_WORD[m.piece][0]} от ${m.from} на ${m.to}`;
+    if (m.captured) {
+      const them = m.color === 'w' ? 'черната' : 'бялата';
+      const article = PIECE_WORD[m.captured][1] === 'f' ? them : (m.color === 'w' ? 'черния' : 'белия');
+      text += `, взима ${article} ${PIECE_WORD[m.captured][0]}`;
+      if (m.flags.includes('e')) text += ' (ан пасан)';
+    }
+    if (m.promotion) text += ` и става ${PIECE_WORD[m.promotion][0]}`;
+  }
+  if (m.san.endsWith('#')) text += ' — мат';
+  else if (m.san.endsWith('+')) text += ' — шах';
+  return text;
+}
+
+function previewChoice(r) {
+  const idx = state.choiceList?.indexOf(r) ?? -1;
+  document.querySelectorAll('#choice-list .choice').forEach((b, i) => b.classList.toggle('previewing', i === idx));
+  const g = new Chess(state.game.fen());
+  const ms = r ? r.moves.map((san) => g.move(san)) : [];
+  if (r) overlay.rotation = r.rotation;
+  overlay.arrows = ms.map((m) => ({ from: m.from, to: m.to, kind: 'alt' }));
+  overlay.squares = ms.flatMap((m) => [{ sq: m.from, kind: 'from' }, { sq: m.to, kind: 'to' }]);
+  overlay.draw();
+}
+
 function showChoices(list, corners, descs) {
   const box = $('choices');
   const wrap = $('choice-list');
   wrap.textContent = '';
-  for (const r of list) {
+  list.forEach((r, idx) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn btn-quiet choice';
-    b.textContent = describe(r.moves);
+    const g = new Chess(state.game.fen());
+    const ms = r.moves.map((san) => g.move(san));
+    if (!ms.length) {
+      const row = document.createElement('span');
+      row.className = 'choice-row';
+      row.textContent = 'Нищо не е изиграно — позицията е същата';
+      b.append(row);
+    }
+    for (const m of ms) {
+      const row = document.createElement('span');
+      row.className = 'choice-row';
+      const img = document.createElement('img');
+      img.src = PIECE_URL(m.color, m.piece);
+      img.alt = '';
+      const t = document.createElement('span');
+      t.textContent = moveInWords(m);
+      row.append(img, t);
+      b.append(row);
+    }
+    b.setAttribute('aria-label', ms.length ? ms.map(moveInWords).join('; ') : 'Нищо не е изиграно');
+    b.onmouseenter = b.onfocus = () => previewChoice(r);
+    b.onmouseleave = b.onblur = () => previewChoice(list[0]);
     b.onclick = () => applyInterpretation(r, corners, descs);
     wrap.append(b);
-  }
+  });
+  overlay.corners = corners;
+  state.choiceList = list;
+  previewChoice(list[0]);
   box.hidden = false;
   setStatus('alert', 'Не съм сигурен кой ход е изигран — избери');
   box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

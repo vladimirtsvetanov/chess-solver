@@ -175,7 +175,10 @@ img, svg { display: block; }
 .choices h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
 .choices p { margin: 0 0 12px; font-size: 14px; color: var(--sage); }
 .choice-list { display: grid; gap: 8px; }
-.choice { justify-content: flex-start; font-variant-numeric: tabular-nums; }
+.choice { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 14px; text-align: left; line-height: 1.35; }
+.choice.previewing { border-color: var(--brass); box-shadow: inset 3px 0 0 var(--brass); }
+.choice-row { display: flex; align-items: center; gap: 10px; }
+.choice-row img { flex: none; width: 28px; height: 28px; }
 .stage-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .select-wrap select {
   min-height: 44px; max-width: 210px; padding: 0 34px 0 12px; border-radius: var(--radius-md);
