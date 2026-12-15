@@ -52,6 +52,11 @@ overlay.showGrid = settings.grid;
 const tracker = new MoveTracker(() => state.game, {
   moves: (moves, info) => onTrackedMoves(moves, info),
   status: (s, extra) => onTrackerStatus(s, extra),
+  rotate: (k) => {
+    if (!state.calib) return;
+    setCalibration(state.calib.corners, (state.calib.rotation + k) % 4, { keepTracker: true });
+    toast('Обърнах посоката на дъската — ходът пасва само така. Поле a1 е отбелязано във видеото.', { ms: 5000 });
+  },
 });
 tracker.sensitivity = settings.sens;
 
@@ -151,7 +156,7 @@ function uciToMove(fen, uci) {
 }
 
 /* ---------------- calibration ---------------- */
-function setCalibration(corners, rotation, { keepEditing = false, autoOrient = false } = {}) {
+function setCalibration(corners, rotation, { keepEditing = false, autoOrient = false, keepTracker = false } = {}) {
   state.calib = corners ? { corners, rotation } : null;
   if (state.calib) localStorage.setItem('cs.calib', JSON.stringify(state.calib));
   else localStorage.removeItem('cs.calib');
@@ -159,8 +164,7 @@ function setCalibration(corners, rotation, { keepEditing = false, autoOrient = f
   overlay.rotation = rotation;
   if (!keepEditing) setEditing(false);
   if (autoOrient) state.autoOrient = true;
-  updateAwayDirection();
-  tracker.reset();
+  if (!keepTracker) { updateAwayDirection(); tracker.reset(); }
   overlay.draw();
   updateSteps();
   refreshAnalysisUI();
@@ -418,11 +422,11 @@ function choosePromotion(played) {
 }
 
 /* ---------------- game actions ---------------- */
-function manualMove(from, to) {
+function manualMove(from, to, promo) {
   const g = state.game;
   const options = g.moves({ square: from, verbose: true }).filter((m) => m.to === to);
   if (!options.length) return;
-  const m = g.move({ from, to, promotion: options.some((o) => o.promotion) ? 'q' : undefined });
+  const m = g.move({ from, to, promotion: options.some((o) => o.promotion) ? (promo || 'q') : undefined });
   tracker.rebaseline();
   if (m.promotion) toast('Произвеждане: Дама.', { action: 'Смени', onAction: () => choosePromotion(m), ms: 6000 });
   onPositionChanged();
@@ -512,6 +516,7 @@ function refreshAnalysisUI() {
   const linesEl = $('mc-lines');
   $('mc-engine').textContent = engine.ready ? (state.analysis && !state.analysis.done && state.analysis.lines.length ? 'Stockfish мисли…' : 'Stockfish 19') : 'Зареждам Stockfish…';
 
+  $('btn-played').hidden = true;
   const setWait = (titleText, msg) => {
     card.classList.add('waiting');
     title.textContent = titleText;
@@ -550,6 +555,7 @@ function refreshAnalysisUI() {
   }
   const m = uciToMove(a.fen, best.pv[0]);
   if (!m) return;
+  $('btn-played').hidden = false;
   const key = a.fen + best.pv[0];
   const fresh = moveEl.dataset.key !== key;
   moveEl.dataset.key = key;
@@ -881,6 +887,13 @@ $('btn-rotate').onclick = () => {
 };
 $('camera-select').onchange = (e) => startCamera(e.target.value);
 $('btn-new').onclick = () => newGame();
+$('btn-played').onclick = () => {
+  const best = state.analysis?.lines?.[0];
+  if (!best || state.analysis.fen !== state.game.fen()) return;
+  const uci = best.pv[0];
+  manualMove(uci.slice(0, 2), uci.slice(2, 4), uci[4]);
+  toast('Записах хода. Камерата продължава да следи от тук.');
+};
 $('btn-edit').onclick = () => openEditor();
 $('btn-undo').onclick = () => undoMove();
 $('btn-copy-pgn').onclick = async () => {

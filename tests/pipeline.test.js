@@ -35,7 +35,7 @@ function runGame(sans, { rotation = 0, corners = orderCCW(trueCorners), startFen
     const m = truth.move(san);
     // a hand passes over the board, then the board is still
     feed(render(scene, truth.board(), { hand: [(m.from.charCodeAt(0) - 97) + 0.5, +m.from[1] - 0.5] }), 3);
-    feed(render(scene, truth.board(), { brightness: (Math.random() - 0.5) * 10 }), 10);
+    feed(render(scene, truth.board(), { brightness: (Math.random() - 0.5) * 10 }), 16);
   }
   return { recognised, game, tracker };
 }
@@ -68,7 +68,7 @@ test('tracker works when the camera views the board from black\'s side (rotation
   let t = 0;
   const feed = (img, n) => { for (let k = 0; k < n; k++) { tracker.process(sampleBoard(img, H), t); t += 100; } };
   feed(render(rotScene, truth.board()), 10);
-  for (const san of sans) { truth.move(san); feed(render(rotScene, truth.board()), 10); }
+  for (const san of sans) { truth.move(san); feed(render(rotScene, truth.board()), 16); }
   assert.deepEqual(recognised, sans);
 });
 
@@ -137,7 +137,7 @@ test('no false moves from light changes or a hand resting on the board', () => {
   feed(render(scene, truth.board()), 10);
   assert.deepEqual(accepted, []);
   truth.move('e4');
-  feed(render(scene, truth.board()), 10);
+  feed(render(scene, truth.board()), 16);
   assert.deepEqual(accepted, ['e4']);
 });
 
@@ -154,4 +154,52 @@ test('board is found from a rotated, off-centre view', () => {
     best = Math.min(best, err);
   }
   assert.ok(best < 8, `corner error ${best.toFixed(1)} px`);
+});
+
+function play(sans, { rotation = 0, noise = 4, sceneOpts, onRotate } = {}) {
+  const sc = sceneOpts ? makeScene(sceneOpts) : scene;
+  const game = new Chess(), truth = new Chess();
+  const recognised = [];
+  let rot = rotation;
+  const tracker = new MoveTracker(() => game, {
+    moves: (ms) => { for (const m of ms) { game.move(m); recognised.push(m.san); } },
+    rotate: (k) => { rot = (rot + k) % 4; onRotate?.(k); },
+  });
+  const corners = orderCCW((sceneOpts?.corners || [[110, 440], [540, 430], [470, 70], [170, 80]]).map(([x, y]) => [x / 640, y / 480]));
+  let t = 0;
+  const feed = (img, n) => {
+    for (let k = 0; k < n; k++) {
+      const H = boardHomography(corners, rot, 640, 480);
+      tracker.setAwayDirection(...awayDirection(H));
+      tracker.process(sampleBoard(img, H), t); t += 100;
+    }
+  };
+  feed(render(sc, truth.board(), { noise }), 12);
+  for (const san of sans) {
+    truth.move(san);
+    feed(render(sc, truth.board(), { noise, hand: [3.5, 4] }), 3);
+    for (let k = 0; k < 14; k++) feed(render(sc, truth.board(), { noise }), 1);   // fresh noise every frame
+  }
+  return { recognised, rot };
+}
+
+test('noisy phone-like video: moves still recognised, nothing invented', () => {
+  const sans = ['e4', 'c5', 'Nf3', 'd6', 'd4', 'cxd4', 'Nxd4', 'Nf6', 'Nc3', 'a6'];
+  const { recognised } = play(sans, { noise: 14 });
+  assert.deepEqual(recognised, sans);
+});
+
+test('small, far-away board (weak changes) is still tracked', () => {
+  const sans = ['d4', 'Nf6', 'c4', 'e6', 'Nc3', 'Bb4'];
+  const { recognised } = play(sans, { noise: 6, sceneOpts: { corners: [[250, 330], [400, 326], [380, 200], [268, 203]] } });
+  assert.deepEqual(recognised, sans);
+});
+
+test('wrong a1 corner is corrected by the first move', () => {
+  let rotated = 0;
+  const sans = ['e4', 'e5', 'Nf3'];
+  const { recognised, rot } = play(sans, { rotation: 2, onRotate: () => rotated++ });
+  assert.deepEqual(recognised, sans);
+  assert.equal(rot, 0);
+  assert.equal(rotated, 1);
 });

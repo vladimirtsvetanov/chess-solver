@@ -19,7 +19,7 @@ export function awayDirection(H) {
   return [u - 4, v - 4];
 }
 
-export const SENSITIVITY = { low: 18, normal: 13, high: 9 };
+export const SENSITIVITY = { low: 16, normal: 11, high: 7 };
 const MOTION_ABS = 7;
 const STABLE_MS = 550;
 const MISMATCH_MS = 2500;
@@ -58,6 +58,8 @@ export class MoveTracker {
 
   /** Forget the reference image; the next still frame becomes the baseline. */
   reset() {
+    this.instantBaseline = false;
+    this.smooth = null;
     this.prev = null;
     this.ref = null;
     this.stableSince = null;
@@ -85,12 +87,23 @@ export class MoveTracker {
     if (changed || extra.force) this.on.status?.(state, extra);
   }
 
-  process(desc, now = performance.now()) {
+  process(raw, now = performance.now()) {
+    // temporal smoothing: phone video is noisy (compression, auto exposure)
+    if (!this.smooth || this.smooth.length !== raw.length) this.smooth = raw.slice();
+    else for (let k = 0; k < raw.length; k++) this.smooth[k] = this.smooth[k] * 0.5 + raw[k] * 0.5;
+    const desc = this.smooth;
+    if (this.instantBaseline) {
+      this.instantBaseline = false;
+      this.prev = desc.slice();
+      this.ref = desc.slice();
+      this.stableSince = now;
+      return;
+    }
     if (!this.prev) { this.prev = desc.slice(); return; }
     const motion = squareDiff(desc, this.prev);
     this.prev.set(desc);
     const ms = diffStats(motion);
-    const mthr = Math.max(MOTION_ABS, ms.med * 4 + 3);
+    const mthr = Math.max(MOTION_ABS, ms.med * 4 + 3 * ms.mad + 3);
     this.moving = [];
     for (let s = 0; s < 64; s++) if (motion[s] > mthr) this.moving.push(s);
     if (this.moving.length) {
@@ -110,16 +123,28 @@ export class MoveTracker {
 
     const D = squareDiff(desc, this.ref);
     const st = diffStats(D);
-    const T = Math.max(SENSITIVITY[this.sensitivity] ?? 13, st.med + 6 * st.mad);
+    const base = SENSITIVITY[this.sensitivity] ?? SENSITIVITY.normal;
+    let T = Math.max(base, st.med + 6 * st.mad);
     this.lastDiff = { D, T };
-    const changed = [];
+    let changed = [];
     for (let s = 0; s < 64; s++) if (D[s] > T) changed.push(s);
+    let maxD = 0;
+    for (let s = 0; s < 64; s++) maxD = Math.max(maxD, D[s]);
+
+    if (!changed.length) {
+      // A weak but clear change (small pieces, far camera): try a lower threshold.
+      const Tlow = Math.max(base * 0.55, st.med + 4 * st.mad);
+      const weak = [];
+      for (let s = 0; s < 64; s++) if (D[s] > Tlow) weak.push(s);
+      if (weak.length >= 2 && weak.length <= 6) { T = Tlow; changed = weak; }
+    }
     this.changed = changed;
 
     if (!changed.length) {
       this.mismatchSince = null;
       this.lastKey = '';
-      if (now - this.lastBlend > 1000) {          // follow slow lighting drift
+      // follow slow lighting drift, but never swallow a real (if faint) change
+      if (now - this.lastBlend > 1000 && maxD < 0.4 * T) {
         for (let k = 0; k < desc.length; k++) this.ref[k] = this.ref[k] * 0.85 + desc[k] * 0.15;
         this.lastBlend = now;
       }
@@ -133,18 +158,68 @@ export class MoveTracker {
 
     if (changed.length > 12) { this.setState('obstructed'); return; }
 
-    const result = this.match(D, T, changed, desc);
+    let result = this.match(D, T, changed, desc);
+    if (!result || (!result.moves && !result.ambiguous)) {
+      const alt = this.matchOtherRotation(D, T, changed, desc);
+      if (alt) result = alt;
+    }
     if (result && result.moves) {
       this.ref = desc.slice();
       this.mismatchSince = null;
       this.lastKey = '';
       this.changed = [];
       this.on.moves?.(result.moves, result);
+      if (result.rotate) {
+        // the board is still right now: the next frame (sampled with the new
+        // a1 corner) becomes the baseline straight away
+        this.smooth = null; this.prev = null; this.ref = null;
+        this.instantBaseline = true;
+        let [ax, ay] = this.away;
+        for (let i = 0; i < result.rotate; i++) [ax, ay] = [ay, -ax];
+        this.away = [ax, ay];
+        this.on.rotate?.(result.rotate);
+      }
       this.setState('watching', { force: true });
       return;
     }
     if (result && result.ambiguous) this.setState('ambiguous', { force: true, candidates: result.ambiguous });
     this.checkMismatch(now, changed);
+  }
+
+  /**
+   * The change fits no legal move: maybe a1 is in another corner. Re-read the
+   * same change as if the board were turned by 90°, 180° or 270°.
+   * Square (f, r) under rotation R+1 is square (7 - r, f) under R.
+   */
+  matchOtherRotation(D, T, changed, desc) {
+    const away = this.away;
+    let found = null;
+    for (let k = 1; k <= 3; k++) {
+      const map = new Array(64);
+      for (let s = 0; s < 64; s++) {
+        let f = s & 7, r = s >> 3;
+        for (let i = 0; i < k; i++) [f, r] = [7 - r, f];
+        map[s] = r * 8 + f;            // square s in the new frame = map[s] in the old one
+      }
+      const D2 = new Float32Array(64);
+      for (let s = 0; s < 64; s++) D2[s] = D[map[s]];
+      const n = desc.length / 64;
+      const desc2 = new Float32Array(desc.length);
+      for (let s = 0; s < 64; s++) desc2.set(desc.subarray(map[s] * n, map[s] * n + n), s * n);
+      const inv = new Array(64);
+      map.forEach((o, s) => { inv[o] = s; });
+      const changed2 = changed.map((o) => inv[o]).sort((a, b) => a - b);
+      let ax = away[0], ay = away[1];
+      for (let i = 0; i < k; i++) [ax, ay] = [ay, -ax];
+      this.away = [ax, ay];
+      const res = this.match(D2, T, changed2, desc2);
+      this.away = away;
+      if (res && res.moves && res.plies === 1 && res.score > 1.2) {
+        if (found) return null;        // more than one rotation fits: do not guess
+        found = { ...res, rotate: k };
+      }
+    }
+    return found;
   }
 
   checkMismatch(now, changed) {
@@ -272,7 +347,7 @@ export class MoveTracker {
     }
     single.sort((a, b) => b.score - a.score);
     if (single.length === 1 || (single.length > 1 && single[0].score - single[1].score > 0.6)) {
-      return { moves: single[0].moves.map(this.toInput), plies: 1 };
+      return { moves: single[0].moves.map(this.toInput), plies: 1, score: single[0].score };
     }
     if (single.length > 1) return { ambiguous: single.slice(0, 3).map((c) => c.moves[0].san) };
 
