@@ -235,3 +235,74 @@ export function chooseRotation(cells, corners, w, h, preferred = 0) {
   }
   return best;
 }
+
+/* ------------------------------------------------------------------------
+ * Flat boards on a screen (a screenshot, or a photo of a monitor).
+ * A small CNN of our own, trained on 38 open piece sets from lichess drawn
+ * on many board themes with highlights, move dots, coordinates, moiré,
+ * glare, blur and JPEG. Input: one square, 40x40, centred on the square.
+ * ---------------------------------------------------------------------- */
+const SCREEN_URL = new URL('../models/screen.onnx', import.meta.url).href;
+const SCREEN_CLASSES = [null, 'P', 'N', 'B', 'R', 'Q', 'K', 'p', 'n', 'b', 'r', 'q', 'k'];
+let screenPromise = null;
+
+export function loadScreenNet() {
+  screenPromise ||= (async () => {
+    const ort = await getOrt();
+    const buf = await fetchModel(SCREEN_URL, () => {});
+    return { ort, net: await ort.InferenceSession.create(buf, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }) };
+  })().catch((e) => { screenPromise = null; throw e; });
+  return screenPromise;
+}
+
+/**
+ * Same output as recognizeCells, for a flat on-screen board.
+ * Also returns cells.confidence: how sure the network is overall (0..1).
+ */
+export async function recognizeScreenCells(img, corners) {
+  const { ort, net } = await loadScreenNet();
+  const src = sortCorners(corners.map(([x, y]) => [x * img.w, y * img.h]));
+  const M = 200;
+  const Hp = solveHomography([[M, M], [B + M, M], [B + M, B + M], [M, B + M]], src);
+  const N = 40, plane = N * N;
+  // a square in the photo can be much bigger than 40 px: average several
+  // samples per output pixel, as the training data was downscaled with area filtering
+  const side = Math.hypot(src[1][0] - src[0][0], src[1][1] - src[0][1]) / 8;
+  const k = Math.max(1, Math.min(4, Math.round(side / N)));
+  const t = new Float32Array(64 * 3 * plane);
+  const rgb = [0, 0, 0], acc = [0, 0, 0];
+  const cells = [];
+  for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
+    const ci = row * 8 + col, base = ci * 3 * plane;
+    let luma = 0, ln = 0;
+    for (let v = 0; v < N; v++) for (let u = 0; u < N; u++) {
+      acc[0] = acc[1] = acc[2] = 0;
+      for (let sy = 0; sy < k; sy++) for (let sx = 0; sx < k; sx++) {
+        const wx = M + S * col + ((u + (sx + 0.5) / k) * S) / N;
+        const wy = M + S * row + ((v + (sy + 0.5) / k) * S) / N;
+        const [px, py] = applyH(Hp, wx, wy);
+        bilinearRGB(img, px, py, rgb);
+        acc[0] += rgb[0]; acc[1] += rgb[1]; acc[2] += rgb[2];
+      }
+      const idx = v * N + u;
+      for (let c = 0; c < 3; c++) t[base + c * plane + idx] = (acc[c] / (k * k) / 255 - 0.5) / 0.25;
+      if (u >= 14 && u < 26 && v >= 14 && v < 26) { luma += (0.299 * acc[0] + 0.587 * acc[1] + 0.114 * acc[2]) / (k * k); ln++; }
+    }
+    cells.push({ row, col, luma: luma / ln });
+  }
+  const out = (await net.run({ input: new ort.Tensor('float32', t, [64, 3, N, N]) })).logits.data;
+  let confSum = 0;
+  cells.forEach((c, i) => {
+    const p = softmax(Array.from(out.slice(i * 13, i * 13 + 13)));
+    let best = 0;
+    for (let j = 1; j < 13; j++) if (p[j] > p[best]) best = j;
+    c.pOcc = 1 - p[0];
+    c.occupied = best !== 0;
+    c.piece = SCREEN_CLASSES[best];
+    c.pPiece = p[best];
+    confSum += p[best];
+  });
+  cells.hp = Hp;
+  cells.confidence = confSum / 64;
+  return cells;
+}

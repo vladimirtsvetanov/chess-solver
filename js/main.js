@@ -11,8 +11,8 @@ import { Overlay } from './overlay.js';
 import { sampleBoard, scanOccupancy } from './vision.js';
 import { detectBoard } from './detect.js';
 import { boardHomography } from './geometry.js';
-import { interpretPhoto, labelsOf } from './photo.js';
-import { loadPieceNet, recognizeCells, chooseRotation } from './pieces-nn.js';
+import { interpretPhoto, labelsOf, continuations } from './photo.js';
+import { loadPieceNet, recognizeCells, chooseRotation, recognizeScreenCells } from './pieces-nn.js';
 
 const $ = (id) => document.getElementById(id);
 const START_FEN = new Chess().fen();
@@ -345,6 +345,12 @@ async function analyzePhoto({ corners = null } = {}) {
     overlay.corners = c;
     overlay.rotation = rotationFromViewpoint(c);
     overlay.draw();
+    // a board on a screen (screenshot / photo of a monitor): read every square
+    if (state.screenMode || (state.game.history().length === 0 && !state.prevDesc)) {
+      setStatus('busy', 'Разпознавам позицията…');
+      const scr = await readScreen(c);
+      if (scr) { applyScreen(scr, c); return; }
+    }
     setStatus('busy', 'Разпознавам позицията…');
     await nextFrame();
     const t0 = performance.now();
@@ -385,18 +391,26 @@ async function recognizeWholePosition(corners, note = '', { inEditor = false } =
   hideChoices();
   const say = (text) => { if (inEditor) $('ed-error').textContent = text; else setStatus('busy', text); };
   try {
-    say('Зареждам невронната мрежа…');
-    await loadPieceNet((f) => say(`Зареждам невронната мрежа… ${Math.round(f * 100)}% (само първия път, ~35 MB)`));
-    const img = photoPixels(1200);
-    const t0 = performance.now();
-    const cells = await recognizeCells(img, corners, { onProgress: (f) => say(`Разпознавам фигурите… ${Math.round(f * 100)}%`) });
-    const best = chooseRotation(cells, corners, img.w, img.h, rotationFromViewpoint(corners));
-    console.info('[nn]', `${Math.round(performance.now() - t0)} ms, rotation ${best.rot}`);
+    say('Разпознавам фигурите…');
+    let best, unsure = 0;
+    const scr = await readScreen(corners);
+    if (scr) {
+      state.screenMode = true;
+      best = { board: scr.board, rot: scr.rot };
+    } else {
+      say('Зареждам невронната мрежа…');
+      await loadPieceNet((f) => say(`Зареждам невронната мрежа… ${Math.round(f * 100)}% (само първия път, ~35 MB)`));
+      const img = photoPixels(1200);
+      const t0 = performance.now();
+      const cells = await recognizeCells(img, corners, { onProgress: (f) => say(`Разпознавам фигурите… ${Math.round(f * 100)}%`) });
+      best = chooseRotation(cells, corners, img.w, img.h, rotationFromViewpoint(corners));
+      unsure = cells.filter((c) => c.occupied && c.pPiece < 0.6).length;
+      console.info('[nn]', `${Math.round(performance.now() - t0)} ms, rotation ${best.rot}`);
+    }
     overlay.corners = corners;
     overlay.rotation = best.rot;
     overlay.arrows = []; overlay.squares = [];
     overlay.draw();
-    const unsure = cells.filter((c) => c.occupied && c.pPiece < 0.6).length;
     setStatus('ok', 'Провери разпознатата позиция');
     openEditor({
       board: best.board,
@@ -415,6 +429,59 @@ async function recognizeWholePosition(corners, note = '', { inEditor = false } =
     state.busy = false;
     updateUI();
   }
+}
+
+/* ---------------- boards on a screen ---------------- */
+const pieceAt = (board, s) => { const p = board[7 - (s >> 3)][s & 7]; return p ? (p.color === 'w' ? p.type.toUpperCase() : p.type) : ''; };
+
+/** Read a flat on-screen board with the small network; null if this is not one. */
+async function readScreen(corners) {
+  try {
+    const img = photoPixels(1200);
+    const t0 = performance.now();
+    const cells = await recognizeScreenCells(img, corners);
+    const K = cells.filter((c) => c.piece === 'K').length, k = cells.filter((c) => c.piece === 'k').length;
+    console.info('[screen]', `confidence ${cells.confidence.toFixed(3)}, kings ${K}/${k}, ${Math.round(performance.now() - t0)} ms`);
+    if (cells.confidence < 0.88 || K !== 1 || k !== 1) return null;
+    const pref = state.screenMode && state.calib ? state.calib.rotation : rotationFromViewpoint(corners);
+    const best = chooseRotation(cells, corners, img.w, img.h, pref);
+    return { board: best.board, rot: best.rot, minP: Math.min(...cells.map((c) => c.pPiece)) };
+  } catch (e) {
+    console.warn('[screen]', e);
+    return null;
+  }
+}
+
+function applyScreen(scr, corners) {
+  state.screenMode = true;
+  // 1. a legal continuation of the known game (keeps the move list)
+  let best = null, second = Infinity;
+  for (const c of continuations(state.game.fen())) {
+    const b = new Chess(c.fen).board();
+    let d = 0;
+    for (let s = 0; s < 64; s++) if (pieceAt(b, s) !== pieceAt(scr.board, s)) d++;
+    if (!best || d < best.d) { second = best ? best.d : Infinity; best = { c, d }; }
+    else if (d < second) second = d;
+  }
+  if (best && (best.d === 0 || (best.d === 1 && second > 1))) {
+    applyInterpretation({ moves: best.c.moves, fen: best.c.fen, rotation: scr.rot }, corners, null);
+    return;
+  }
+  // 2. otherwise a new position: straight in if the network is sure, else check it
+  const v = fenFromBoard(scr.board, state.userColor);
+  overlay.corners = corners; overlay.rotation = scr.rot; overlay.draw();
+  if (v.ok && scr.minP >= 0.8) {
+    newGame({ fen: v.fen, quiet: true });
+    state.calib = { corners, rotation: scr.rot };
+    overlay.rotation = scr.rot;
+    setStatus('ok', 'Позицията е разпозната');
+    toast('Разпознах позицията от екрана. Ако нещо е грешно — „Задай позиция“.', { ms: 4500 });
+    beep(880);
+    return;
+  }
+  setStatus('ok', 'Провери разпознатата позиция');
+  openEditor({ board: scr.board, turn: state.userColor, rotation: scr.rot, corners,
+    note: 'Разпознах позицията от екрана, но не съм сигурен за всичко. Провери я и натисни „Използвай позицията“.' });
 }
 
 function describe(moves) {
@@ -914,11 +981,16 @@ function editSquare(sq) {
 }
 
 function editorFen() {
-  let rows = [];
+  return fenFromBoard(editorBoard, document.querySelector('input[name="ed-turn"]:checked').value);
+}
+
+/** FEN for a chess.js-style board; castling allowed where king and rook stand at home. */
+function fenFromBoard(board, turn) {
+  const rows = [];
   for (let r = 0; r < 8; r++) {
     let row = '', empty = 0;
     for (let f = 0; f < 8; f++) {
-      const p = editorBoard[r][f];
+      const p = board[r][f];
       if (!p) { empty++; continue; }
       if (empty) { row += empty; empty = 0; }
       row += p.color === 'w' ? p.type.toUpperCase() : p.type;
@@ -926,19 +998,16 @@ function editorFen() {
     if (empty) row += empty;
     rows.push(row);
   }
-  const at = (sq) => { const p = editorBoard[8 - +sq[1]][sq.charCodeAt(0) - 97]; return p ? p.color + p.type : ''; };
+  const at = (sq) => { const p = board[8 - +sq[1]][sq.charCodeAt(0) - 97]; return p ? p.color + p.type : ''; };
   let castle = '';
   if (at('e1') === 'wk') { if (at('h1') === 'wr') castle += 'K'; if (at('a1') === 'wr') castle += 'Q'; }
   if (at('e8') === 'bk') { if (at('h8') === 'br') castle += 'k'; if (at('a8') === 'br') castle += 'q'; }
-  const turn = document.querySelector('input[name="ed-turn"]:checked').value;
   const fen = `${rows.join('/')} ${turn} ${castle || '-'} - 0 1`;
   const v = validateFen(fen);
   if (!v.ok) return { ok: false, fen, error: explainFenError(v.error) };
   // the side not to move must not be in check
-  const g = new Chess(fen);
   const flipped = fen.replace(/ [wb] /, turn === 'w' ? ' b ' : ' w ');
   try { if (new Chess(flipped, { skipValidation: true }).inCheck()) return { ok: false, fen, error: 'Страната, която не е на ход, не може да е под шах.' }; } catch { /* ignore */ }
-  void g;
   return { ok: true, fen };
 }
 

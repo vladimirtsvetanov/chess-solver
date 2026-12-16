@@ -5,7 +5,7 @@
 //  4. the 8×8 window inside the lattice is chosen by the checker pattern
 // Returns the 4 outer corners of the playing area in normalised coords.
 
-import { applyH, invertH, solveHomography, orderCCW } from './geometry.js';
+import { applyH, invertH, solveHomography, orderCCW, mulH } from './geometry.js';
 
 function toGray(img) {
   const { data, w, h } = img;
@@ -143,12 +143,12 @@ function growLattice(P, H0) {
 
 function fitLattice(P) {
   let best = null;
+  const cands = [];
   const n = P.length;
   const nbrs = P.map((p) => P.map((q, k) => ({ k, d: Math.hypot(q.x - p.x, q.y - p.y) }))
     .filter((e) => e.d > 2).sort((a, b) => a.d - b.d).slice(0, 6));
   let tries = 0;
   for (let a = 0; a < n && tries < 2500; a++) {
-    if (best && best.inliers.length >= 30 && best.inliers.some((e) => e.p === P[a])) continue;
     const p = P[a], nb = nbrs[a];
     for (let x = 0; x < nb.length; x++) for (let y = x + 1; y < nb.length; y++) {
       const q = P[nb[x].k], r = P[nb[y].k];
@@ -169,9 +169,17 @@ function fitLattice(P) {
       const H0 = solveHomography([[p.x, p.y], [q.x, q.y], [r.x, r.y], [P[sIdx].x, P[sIdx].y]], [[0, 0], [1, 0], [0, 1], [1, 1]]);
       if (!H0) continue;
       const res = growLattice(P, H0);
-      if (res && (!best || res.inliers.length > best.inliers.length)) best = res;
+      if (!res) continue;
+      if (!best || res.inliers.length > best.inliers.length) best = res;
+      // keep distinct runners-up: a texture (moiré, wood grain) can make a
+      // denser but false lattice; the checker pattern decides later
+      const pts = new Set(res.inliers.map((e) => e.p));
+      const same = cands.find((c) => { let k = 0; for (const e of c.inliers) if (pts.has(e.p)) k++; return k > 0.85 * Math.max(c.inliers.length, pts.size); });
+      if (!same) cands.push(res);
+      else if (res.inliers.length > same.inliers.length) cands[cands.indexOf(same)] = res;
     }
   }
+  if (best) best.cands = cands.filter((c) => c.inliers.length >= 9).sort((a, b) => b.inliers.length - a.inliers.length).slice(0, 10);
   return best;
 }
 
@@ -248,7 +256,9 @@ function chooseWindow(lat, g, w, h) {
   }
   if (!best) return null;
   const { oi, oj } = best;
-  return [[oi, oj], [oi + 8, oj], [oi + 8, oj + 8], [oi, oj + 8]].map(([a, b]) => applyH(Hinv, a, b));
+  const px = [[oi, oj], [oi + 8, oj], [oi + 8, oj + 8], [oi, oj + 8]].map(([a, b]) => applyH(Hinv, a, b));
+  px.score = best.score;
+  return px;
 }
 
 /**
@@ -258,9 +268,25 @@ function chooseWindow(lat, g, w, h) {
 export function detectBoard(img) {
   const { points, gray } = findXCorners(img);
   if (points.length < 9) return { error: 'few-corners', points };
-  const lat = fitLattice(points);
+  let lat = fitLattice(points);
   if (!lat || lat.inliers.length < 9) return { error: 'no-lattice', points };
-  const px = chooseWindow(lat, gray, img.w, img.h);
+  // Flat pieces on a screen add points at square centres, and the fit can
+  // lock onto a grid turned 45° (corners + centres, or every other corner).
+  // Try the turned grids too and keep the one that looks most like a board.
+  // Flat pieces on a screen add points at square centres, and the fit can
+  // lock onto a grid turned 45° (corners + centres, or every other corner);
+  // texture can produce a false grid. Score every candidate and its turned
+  // variants by how much the 8x8 window looks like a board.
+  let px = null;
+  const T45 = [[0.5, 0.5, 0, 0.5, -0.5, 0, 0, 0, 1], [0.5, 0.5, 0.5, 0.5, -0.5, 0.5, 0, 0, 1], [1, 1, 0, 1, -1, 0, 0, 0, 1]];
+  for (const cand of lat.cands?.length ? lat.cands : [lat]) {
+    for (const T of [null, ...T45]) {
+      const L = T ? growLattice(points, mulH(T, cand.H)) : cand;
+      if (!L || L.inliers.length < 9) continue;
+      const w = chooseWindow(L, gray, img.w, img.h);
+      if (w && (!px || w.score > px.score)) { px = w; lat = L; }
+    }
+  }
   if (!px) return { error: 'no-window', points };
   const corners = orderCCW(px.map(([x, y]) => [x / img.w, y / img.h]));
   return {
