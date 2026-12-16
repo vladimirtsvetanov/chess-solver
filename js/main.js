@@ -12,7 +12,7 @@ import { sampleBoard, scanOccupancy } from './vision.js';
 import { detectBoard } from './detect.js';
 import { boardHomography } from './geometry.js';
 import { interpretPhoto, labelsOf, continuations } from './photo.js';
-import { loadPieceNet, recognizeCells, chooseRotation, recognizeScreenCells } from './pieces-nn.js';
+import { loadPieceNet, recognizeCells, chooseRotation, recognizeScreenCells, cellsToBoard } from './pieces-nn.js';
 
 const $ = (id) => document.getElementById(id);
 const START_FEN = new Chess().fen();
@@ -435,17 +435,56 @@ async function recognizeWholePosition(corners, note = '', { inEditor = false } =
 const pieceAt = (board, s) => { const p = board[7 - (s >> 3)][s & 7]; return p ? (p.color === 'w' ? p.type.toUpperCase() : p.type) : ''; };
 
 /** Read a flat on-screen board with the small network; null if this is not one. */
+const SCREEN_CLASS = ['', 'P', 'N', 'B', 'R', 'Q', 'K', 'p', 'n', 'b', 'r', 'q', 'k'];
+
+/**
+ * Read a flat on-screen board with the small network; null if this is not one.
+ * Returns per-square class probabilities (a1 = 0) and the most likely legal-looking board.
+ */
 async function readScreen(corners) {
   try {
     const img = photoPixels(1200);
     const t0 = performance.now();
     const cells = await recognizeScreenCells(img, corners);
-    const K = cells.filter((c) => c.piece === 'K').length, k = cells.filter((c) => c.piece === 'k').length;
-    console.info('[screen]', `confidence ${cells.confidence.toFixed(3)}, kings ${K}/${k}, ${Math.round(performance.now() - t0)} ms`);
-    if (cells.confidence < 0.88 || K !== 1 || k !== 1) return null;
+    console.info('[screen]', `confidence ${cells.confidence.toFixed(3)}, ${Math.round(performance.now() - t0)} ms`);
+    // a real board can fool it a little, so a fresh start needs a clear screen;
+    // once we know it's a screen, a blurrier shot is still worth matching
+    if (cells.confidence < (state.screenMode ? 0.7 : 0.88)) return null;
     const pref = state.screenMode && state.calib ? state.calib.rotation : rotationFromViewpoint(corners);
-    const best = chooseRotation(cells, corners, img.w, img.h, pref);
-    return { board: best.board, rot: best.rot, minP: Math.min(...cells.map((c) => c.pPiece)) };
+    const rot = chooseRotation(cells, corners, img.w, img.h, pref).rot;
+    const { meta } = cellsToBoard(cells, corners, rot, img.w, img.h);
+    const probs = new Array(64);
+    for (const m of meta) probs[m.r * 8 + m.f] = m.cell.probs;
+    if (probs.some((p) => !p)) return null;
+    // most likely board that obeys the basics: one king each, no pawn on rank 1/8
+    const cls = probs.map((p, s) => {
+      let best = 0;
+      for (let j = 1; j < 13; j++) {
+        if ((j === 1 || j === 7) && ((s >> 3) === 0 || (s >> 3) === 7)) continue;
+        if (p[j] > p[best]) best = j;
+      }
+      return best;
+    });
+    for (const king of [6, 12]) {
+      let at = 0;
+      for (let s = 1; s < 64; s++) if (probs[s][king] > probs[at][king]) at = s;
+      for (let s = 0; s < 64; s++) {
+        if (s === at) { cls[s] = king; continue; }
+        if (cls[s] !== king) continue;
+        let alt = 0;
+        for (let j = 1; j < 13; j++) if (j !== king && j !== 6 && j !== 12 && !((j === 1 || j === 7) && ((s >> 3) % 7 === 0)) && probs[s][j] > probs[s][alt]) alt = j;
+        cls[s] = alt;
+      }
+    }
+    const board = Array.from({ length: 8 }, () => new Array(8).fill(null));
+    let unsure = 0;
+    cls.forEach((j, s) => {
+      if (probs[s][j] < 0.7) unsure++;
+      if (!j) return;
+      const ch = SCREEN_CLASS[j];
+      board[7 - (s >> 3)][s & 7] = { color: ch === ch.toUpperCase() ? 'w' : 'b', type: ch.toLowerCase() };
+    });
+    return { board, rot, probs, unsure, confidence: cells.confidence };
   } catch (e) {
     console.warn('[screen]', e);
     return null;
@@ -454,34 +493,45 @@ async function readScreen(corners) {
 
 function applyScreen(scr, corners) {
   state.screenMode = true;
-  // 1. a legal continuation of the known game (keeps the move list)
-  let best = null, second = Infinity;
+  overlay.corners = corners; overlay.rotation = scr.rot; overlay.draw();
+  // 1. the legal continuation of the known game that best explains all 64
+  //    squares (by the network's probabilities, so one unclear square is fine)
+  const logp = (s, ch) => Math.log(Math.max(1e-6, scr.probs[s][SCREEN_CLASS.indexOf(ch)]));
+  let top = 0;
+  for (let s = 0; s < 64; s++) top += Math.log(Math.max(...scr.probs[s]));
+  let best = null, second = -Infinity;
   for (const c of continuations(state.game.fen())) {
     const b = new Chess(c.fen).board();
-    let d = 0;
-    for (let s = 0; s < 64; s++) if (pieceAt(b, s) !== pieceAt(scr.board, s)) d++;
-    if (!best || d < best.d) { second = best ? best.d : Infinity; best = { c, d }; }
-    else if (d < second) second = d;
+    let ll = -0.5 * c.moves.length;   // fewer moves explain it more simply
+    for (let s = 0; s < 64; s++) ll += logp(s, pieceAt(b, s));
+    if (!best || ll > best.ll) { second = best ? best.ll : -Infinity; best = { c, ll }; }
+    else if (ll > second) second = ll;
   }
-  if (best && (best.d === 0 || (best.d === 1 && second > 1))) {
+  console.info('[screen] best continuation', best?.c.moves.join(' ') || '—', (best?.ll - top).toFixed(1), 'margin', (best?.ll - second).toFixed(1));
+  if (best && top - best.ll < 8 && best.ll - second > 2) {
     applyInterpretation({ moves: best.c.moves, fen: best.c.fen, rotation: scr.rot }, corners, null);
     return;
   }
-  // 2. otherwise a new position: straight in if the network is sure, else check it
-  const v = fenFromBoard(scr.board, state.userColor);
-  overlay.corners = corners; overlay.rotation = scr.rot; overlay.draw();
-  if (v.ok && scr.minP >= 0.8) {
+  // 2. a new position (or many moves since the last photo)
+  let v = fenFromBoard(scr.board, state.userColor);
+  if (!v.ok) {   // maybe it's the other side's turn (e.g. you're giving check)
+    const w = fenFromBoard(scr.board, state.userColor === 'w' ? 'b' : 'w');
+    if (w.ok) v = w;
+  }
+  if (v.ok && scr.confidence >= 0.88) {
     newGame({ fen: v.fen, quiet: true });
     state.calib = { corners, rotation: scr.rot };
     overlay.rotation = scr.rot;
     setStatus('ok', 'Позицията е разпозната');
-    toast('Разпознах позицията от екрана. Ако нещо е грешно — „Задай позиция“.', { ms: 4500 });
+    toast(scr.unsure
+      ? `Разпознах позицията. Не съм напълно сигурен за ${scr.unsure} ${scr.unsure === 1 ? 'поле' : 'полета'} — ако ходът изглежда странно, провери с „Задай позиция“.`
+      : 'Разпознах позицията от екрана.', { ms: 5000 });
     beep(880);
     return;
   }
   setStatus('ok', 'Провери разпознатата позиция');
   openEditor({ board: scr.board, turn: state.userColor, rotation: scr.rot, corners,
-    note: 'Разпознах позицията от екрана, но не съм сигурен за всичко. Провери я и натисни „Използвай позицията“.' });
+    note: `Разпознах позицията от екрана, но нещо не се връзва${v.ok ? '' : ` (${v.error})`}. Поправи я и натисни „Използвай позицията“.` });
 }
 
 function describe(moves) {

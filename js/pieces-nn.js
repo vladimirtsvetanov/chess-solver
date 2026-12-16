@@ -296,6 +296,7 @@ export async function recognizeScreenCells(img, corners) {
     const p = softmax(Array.from(out.slice(i * 13, i * 13 + 13)));
     let best = 0;
     for (let j = 1; j < 13; j++) if (p[j] > p[best]) best = j;
+    c.probs = p;
     c.pOcc = 1 - p[0];
     c.occupied = best !== 0;
     c.piece = SCREEN_CLASSES[best];
