@@ -129,7 +129,6 @@
   "p.cancel": "Annulla",
   "p.usePos": "Usa la posizione",
   "p.notNow": "Non ora",
-
   "a.camHttps": "La fotocamera funziona solo con una connessione sicura (https://) o su localhost. Apri il sito da un indirizzo simile.",
   "a.camDenied": "L'accesso alla fotocamera è stato bloccato. Consentilo dall'icona del lucchetto accanto all'indirizzo e riprova.",
   "a.camNone": "Nessuna fotocamera trovata. Collegane una o prova la scacchiera demo.",
@@ -274,5 +273,14 @@
   "a.gateErr": "Impossibile verificare l'abbonamento. Controlla la connessione e riprova.",
   "a.freeStarted": "La tua partita gratis è iniziata. Dura tre ore.",
   "a.soon": "Gli abbonamenti apriranno presto. Fino ad allora ogni partita è gratis.",
-  "a.thanks": "Grazie. L'abbonamento è attivo; può volerci un minuto prima che compaia."
+  "a.thanks": "Grazie. L'abbonamento è attivo; può volerci un minuto prima che compaia.",
+  "a.signInTitle": "Accedi",
+  "a.signInText": "Ti invieremo un link via e-mail. Aprilo su questo dispositivo per accedere.",
+  "a.sendLink": "Inviami un link di accesso",
+  "a.linkSent": "Link inviato a {email}. Aprilo su questo dispositivo; potrebbe arrivare dopo un minuto.",
+  "a.linkFail": "Impossibile inviare il link. Controlla l'indirizzo e riprova tra un minuto.",
+  "a.privateText": "Chess Move Scanner è in anteprima privata e non è ancora aperto a tutti. Accedi se hai l'accesso.",
+  "a.noAccess": "Questo account non ha ancora accesso all'anteprima.",
+  "a.planAdmin": "Amministratore, accesso completo",
+  "a.signedIn": "Accesso effettuato."
 }

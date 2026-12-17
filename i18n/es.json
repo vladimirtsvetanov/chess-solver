@@ -129,7 +129,6 @@
   "p.cancel": "Cancelar",
   "p.usePos": "Usar posición",
   "p.notNow": "Ahora no",
-
   "a.camHttps": "La cámara solo funciona con una conexión segura (https://) o en localhost. Abre el sitio desde una dirección así.",
   "a.camDenied": "Se bloqueó el acceso a la cámara. Permítelo desde el icono del candado junto a la dirección y vuelve a intentarlo.",
   "a.camNone": "No se encontró ninguna cámara. Conecta una o prueba el tablero de demostración.",
@@ -274,5 +273,14 @@
   "a.gateErr": "No se pudo comprobar tu suscripción. Revisa la conexión y vuelve a intentarlo.",
   "a.freeStarted": "Tu partida gratis ha empezado. Dura tres horas.",
   "a.soon": "Las suscripciones abrirán pronto. Hasta entonces, todas las partidas son gratis.",
-  "a.thanks": "Gracias. Tu suscripción está activa; puede tardar un minuto en aparecer."
+  "a.thanks": "Gracias. Tu suscripción está activa; puede tardar un minuto en aparecer.",
+  "a.signInTitle": "Entrar",
+  "a.signInText": "Te enviaremos un enlace por correo. Ábrelo en este dispositivo para entrar.",
+  "a.sendLink": "Enviarme un enlace de acceso",
+  "a.linkSent": "Enlace enviado a {email}. Ábrelo en este dispositivo; puede tardar un minuto en llegar.",
+  "a.linkFail": "No se pudo enviar el enlace. Revisa la dirección y vuelve a intentarlo en un minuto.",
+  "a.privateText": "Chess Move Scanner está en una vista previa privada y aún no está abierto a todos. Entra si tienes acceso.",
+  "a.noAccess": "Esta cuenta aún no tiene acceso a la vista previa.",
+  "a.planAdmin": "Administrador, acceso completo",
+  "a.signedIn": "Has entrado."
 }

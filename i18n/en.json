@@ -273,5 +273,14 @@
   "a.gateErr": "Couldn't check your subscription. Check your connection and try again.",
   "a.freeStarted": "Your free game has started. It lasts three hours.",
   "a.soon": "Subscriptions open soon. Until then every game is free.",
-  "a.thanks": "Thank you. Your subscription is active; it can take a minute to show up."
+  "a.thanks": "Thank you. Your subscription is active; it can take a minute to show up.",
+  "a.signInTitle": "Sign in",
+  "a.signInText": "We will email you a link. Open it on this device to sign in.",
+  "a.sendLink": "Email me a sign-in link",
+  "a.linkSent": "Link sent to {email}. Open it on this device; it may take a minute to arrive.",
+  "a.linkFail": "Couldn't send the link. Check the address and try again in a minute.",
+  "a.privateText": "Chess Move Scanner is in a private preview and not open to everyone yet. Sign in if you have access.",
+  "a.noAccess": "This account doesn't have access to the preview yet.",
+  "a.planAdmin": "Administrator, full access",
+  "a.signedIn": "Signed in."
 }

@@ -74,9 +74,24 @@ async function token() {
   }
 }
 
-export function signIn() {
-  const back = location.origin + location.pathname;
-  location.href = `${CONFIG.supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(back)}`;
+const backUrl = () => location.origin + location.pathname;
+
+export function signInGoogle() {
+  location.href = `${CONFIG.supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(backUrl())}`;
+}
+
+/** Email a one-time sign-in link that comes back to this page. */
+export async function sendLink(email) {
+  await api(`/auth/v1/otp?redirect_to=${encodeURIComponent(backUrl())}`, { method: 'POST', body: { email, create_user: true } });
+}
+
+export function signIn(text) {
+  const dlg = $('signin-dialog');
+  $('signin-text').textContent = text || t('a.signInText');
+  $('signin-msg').textContent = '';
+  $('signin-google').hidden = !CONFIG.google;
+  if (!dlg.open) dlg.showModal();
+  $('signin-email').focus();
 }
 
 export async function signOut() {
@@ -110,6 +125,7 @@ function passValid() {
  * game used, shows the matching dialog and resolves false.
  */
 export async function allowGame() {
+  if (CONFIG.private) return allowPrivate();
   if (!CONFIG.paywall) return true;
   if (!session) { showGate('sign_in'); return false; }
   if (passValid()) return true;
@@ -130,6 +146,23 @@ export async function allowGame() {
   }
   return false;
 }
+
+/** Private preview: only admin accounts may use the app. */
+async function allowPrivate() {
+  if (!session) { signIn(t('a.privateText')); return false; }
+  try {
+    const e = await entitlement();
+    if (e.admin) return true;
+    notify(t('a.noAccess'));
+  } catch (e) {
+    console.error(e);
+    notify(t('a.gateErr'));
+  }
+  return false;
+}
+
+/** The demo is free, except in the private preview. */
+export const allowDemo = () => (CONFIG.private ? allowPrivate() : true);
 
 /* ---------------- UI ---------------- */
 let notify = () => {};
@@ -161,7 +194,9 @@ async function showAccount() {
   dlg.showModal();
   try {
     const e = await entitlement({ fresh: true });
-    if (e.paid) {
+    if (e.admin) {
+      $('acc-plan').textContent = t('a.planAdmin');
+    } else if (e.paid) {
       $('acc-plan').textContent = t(e.plan === 'yearly' ? 'a.planYearly' : 'a.planMonthly');
       if (e.period_end) $('acc-renew').textContent = t(e.status === 'canceled' ? 'a.endsOn' : 'a.renews', { date: fmtDate(e.period_end) });
     } else {
@@ -181,11 +216,30 @@ function renderButton() {
 
 export async function initAccountUI({ toast }) {
   notify = toast;
+  const before = session;
   await fromRedirect();
+  if (session && session !== before) notify(t('a.signedIn'));
   renderButton();
   onChange(renderButton);
   $('btn-account')?.addEventListener('click', () => (session ? showAccount() : signIn()));
-  $('gate-signin')?.addEventListener('click', signIn);
+  $('gate-signin')?.addEventListener('click', () => { $('gate-dialog').close(); signIn(); });
+  $('signin-google')?.addEventListener('click', signInGoogle);
+  $('signin-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('signin-email').value.trim();
+    const msg = $('signin-msg');
+    if (!email) return;
+    $('signin-send').disabled = true;
+    msg.className = '';
+    try {
+      await sendLink(email);
+      msg.textContent = t('a.linkSent', { email });
+    } catch (err) {
+      console.warn('[auth]', err);
+      msg.className = 'err';
+      msg.textContent = t('a.linkFail');
+    } finally { $('signin-send').disabled = false; }
+  });
   $('acc-signout')?.addEventListener('click', () => { signOut(); $('account-dialog').close(); notify(t('a.signedOut')); });
   for (const a of document.querySelectorAll('[data-plan]')) {
     a.addEventListener('click', (e) => {

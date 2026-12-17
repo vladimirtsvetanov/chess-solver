@@ -6,8 +6,12 @@ export const CONFIG = {
   supabaseUrl: 'https://ioiepmzelrwlvwsfjduc.supabase.co',
   supabaseKey: 'sb_publishable_xoeR4u03QMQmoWPBrnONPA_jtpAnI0p',
 
-  // Turn on once the Google provider is enabled in Supabase → Authentication.
-  auth: false,
+  // Sign-in (email link; Google too once its provider is enabled in Supabase).
+  auth: true,
+  google: false,
+  // Private preview: the app works only for accounts listed in the
+  // admin_emails table. Visitors still see the page, not the app.
+  private: true,
   // Turn on once Paddle is set up: then camera and photo games need an account,
   // the first one is free and later ones need a subscription. The demo stays free.
   paywall: false,

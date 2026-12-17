@@ -129,7 +129,6 @@
   "p.cancel": "Annuler",
   "p.usePos": "Utiliser la position",
   "p.notNow": "Pas maintenant",
-
   "a.camHttps": "La caméra ne fonctionne que via une connexion sécurisée (https://) ou sur localhost. Ouvrez le site à une telle adresse.",
   "a.camDenied": "L'accès à la caméra a été bloqué. Autorisez-le avec l'icône de cadenas près de l'adresse, puis réessayez.",
   "a.camNone": "Aucune caméra trouvée. Branchez-en une ou essayez l'échiquier de démo.",
@@ -274,5 +273,14 @@
   "a.gateErr": "Impossible de vérifier votre abonnement. Vérifiez la connexion et réessayez.",
   "a.freeStarted": "Votre partie gratuite a commencé. Elle dure trois heures.",
   "a.soon": "Les abonnements ouvrent bientôt. D'ici là, toutes les parties sont gratuites.",
-  "a.thanks": "Merci. Votre abonnement est actif ; il peut mettre une minute à apparaître."
+  "a.thanks": "Merci. Votre abonnement est actif ; il peut mettre une minute à apparaître.",
+  "a.signInTitle": "Se connecter",
+  "a.signInText": "Nous vous envoyons un lien par e-mail. Ouvrez-le sur cet appareil pour vous connecter.",
+  "a.sendLink": "Recevoir un lien de connexion",
+  "a.linkSent": "Lien envoyé à {email}. Ouvrez-le sur cet appareil ; il peut mettre une minute à arriver.",
+  "a.linkFail": "Impossible d'envoyer le lien. Vérifiez l'adresse et réessayez dans une minute.",
+  "a.privateText": "Chess Move Scanner est en avant-première privée et n'est pas encore ouvert à tous. Connectez-vous si vous avez un accès.",
+  "a.noAccess": "Ce compte n'a pas encore accès à l'avant-première.",
+  "a.planAdmin": "Administrateur, accès complet",
+  "a.signedIn": "Connecté."
 }

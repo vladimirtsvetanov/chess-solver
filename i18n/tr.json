@@ -129,7 +129,6 @@
   "p.cancel": "İptal",
   "p.usePos": "Konumu kullan",
   "p.notNow": "Şimdi değil",
-
   "a.camHttps": "Kamera yalnızca güvenli bağlantıda (https://) veya localhost'ta çalışır. Siteyi böyle bir adresten aç.",
   "a.camDenied": "Kamera erişimi engellendi. Adresin yanındaki kilit simgesinden izin ver ve tekrar dene.",
   "a.camNone": "Kamera bulunamadı. Bir kamera bağla veya demo tahtayı dene.",
@@ -274,5 +273,14 @@
   "a.gateErr": "Abonelik kontrol edilemedi. Bağlantını kontrol edip tekrar dene.",
   "a.freeStarted": "Ücretsiz oyunun başladı. Üç saat sürer.",
   "a.soon": "Abonelikler yakında açılıyor. O zamana kadar tüm oyunlar ücretsiz.",
-  "a.thanks": "Teşekkürler. Aboneliğin aktif; görünmesi bir dakika sürebilir."
+  "a.thanks": "Teşekkürler. Aboneliğin aktif; görünmesi bir dakika sürebilir.",
+  "a.signInTitle": "Giriş yap",
+  "a.signInText": "Sana e-postayla bir bağlantı göndereceğiz. Giriş yapmak için bu cihazda aç.",
+  "a.sendLink": "Giriş bağlantısı gönder",
+  "a.linkSent": "Bağlantı {email} adresine gönderildi. Bu cihazda aç; gelmesi bir dakika sürebilir.",
+  "a.linkFail": "Bağlantı gönderilemedi. Adresi kontrol edip bir dakika sonra tekrar dene.",
+  "a.privateText": "Chess Move Scanner kapalı önizlemede ve henüz herkese açık değil. Erişimin varsa giriş yap.",
+  "a.noAccess": "Bu hesabın henüz önizlemeye erişimi yok.",
+  "a.planAdmin": "Yönetici, tam erişim",
+  "a.signedIn": "Giriş yapıldı."
 }

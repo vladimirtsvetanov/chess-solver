@@ -273,5 +273,14 @@
   "a.gateErr": "Das Abo konnte nicht geprüft werden. Prüfe die Verbindung und versuche es erneut.",
   "a.freeStarted": "Deine kostenlose Partie hat begonnen. Sie dauert drei Stunden.",
   "a.soon": "Abos starten bald. Bis dahin ist jede Partie kostenlos.",
-  "a.thanks": "Danke. Dein Abo ist aktiv; es kann eine Minute dauern, bis es angezeigt wird."
+  "a.thanks": "Danke. Dein Abo ist aktiv; es kann eine Minute dauern, bis es angezeigt wird.",
+  "a.signInTitle": "Anmelden",
+  "a.signInText": "Wir schicken dir einen Link per E-Mail. Öffne ihn auf diesem Gerät, um dich anzumelden.",
+  "a.sendLink": "Anmeldelink senden",
+  "a.linkSent": "Link an {email} gesendet. Öffne ihn auf diesem Gerät; das kann eine Minute dauern.",
+  "a.linkFail": "Der Link konnte nicht gesendet werden. Prüfe die Adresse und versuche es in einer Minute erneut.",
+  "a.privateText": "Chess Move Scanner ist in einer geschlossenen Vorschau und noch nicht für alle offen. Melde dich an, wenn du Zugang hast.",
+  "a.noAccess": "Dieses Konto hat noch keinen Zugang zur Vorschau.",
+  "a.planAdmin": "Administrator, voller Zugang",
+  "a.signedIn": "Angemeldet."
 }

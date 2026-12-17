@@ -177,6 +177,7 @@ function showCameraError(msg) {
 }
 
 async function startDemo() {
+  if (!(await account.allowDemo())) return;
   camera.stop();
   stopDemo();
   demo = new DemoCamera({
