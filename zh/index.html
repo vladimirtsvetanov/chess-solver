@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <meta name="theme-color" content="#ffffff">
+  <title data-i18n="p.title">Chess Move Scanner：拍照识别国际象棋棋盘，获取最佳着法</title>
+  <meta name="description" data-i18n-content="p.description" content="拍下国际象棋棋盘、屏幕或截图，即可看到最佳着法。可识别木质棋子和进行中的对局。Stockfish 19 在你的手机上计算，照片不会离开设备。">
+  <link rel="canonical" href="https://vladimirtsvetanov.github.io/chess-solver/zh/">
+  <link rel="alternate" hreflang="en" href="https://vladimirtsvetanov.github.io/chess-solver/">
+  <link rel="alternate" hreflang="bg" href="https://vladimirtsvetanov.github.io/chess-solver/bg/">
+  <link rel="alternate" hreflang="de" href="https://vladimirtsvetanov.github.io/chess-solver/de/">
+  <link rel="alternate" hreflang="es" href="https://vladimirtsvetanov.github.io/chess-solver/es/">
+  <link rel="alternate" hreflang="fr" href="https://vladimirtsvetanov.github.io/chess-solver/fr/">
+  <link rel="alternate" hreflang="it" href="https://vladimirtsvetanov.github.io/chess-solver/it/">
+  <link rel="alternate" hreflang="pt" href="https://vladimirtsvetanov.github.io/chess-solver/pt/">
+  <link rel="alternate" hreflang="ru" href="https://vladimirtsvetanov.github.io/chess-solver/ru/">
+  <link rel="alternate" hreflang="tr" href="https://vladimirtsvetanov.github.io/chess-solver/tr/">
+  <link rel="alternate" hreflang="hi" href="https://vladimirtsvetanov.github.io/chess-solver/hi/">
+  <link rel="alternate" hreflang="zh" href="https://vladimirtsvetanov.github.io/chess-solver/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://vladimirtsvetanov.github.io/chess-solver/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Chess Move Scanner">
+  <meta property="og:title" content="Chess Move Scanner：拍照识别国际象棋棋盘，获取最佳着法">
+  <meta property="og:description" content="拍下国际象棋棋盘、屏幕或截图，即可看到最佳着法。可识别木质棋子和进行中的对局。Stockfish 19 在你的手机上计算，照片不会离开设备。">
+  <meta property="og:url" content="https://vladimirtsvetanov.github.io/chess-solver/zh/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:image" content="https://vladimirtsvetanov.github.io/chess-solver/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Chess Move Scanner","url":"https://vladimirtsvetanov.github.io/chess-solver/zh/","inLanguage":"zh","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","description":"拍下国际象棋棋盘、屏幕或截图，即可看到最佳着法。可识别木质棋子和进行中的对局。Stockfish 19 在你的手机上计算，照片不会离开设备。","offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","name":"免费"},{"@type":"Offer","price":"2.49","priceCurrency":"EUR","name":"月付"},{"@type":"Offer","price":"12.99","priceCurrency":"EUR","name":"年付"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"所有棋具都能用吗？","acceptedAnswer":{"@type":"Answer","text":"标准比赛棋子效果最好。造型特殊的主题棋子可能识别错误；分析前你可以修正任何一格。"}},{"@type":"Question","name":"可以在与真人的在线对局中使用吗？","acceptedAnswer":{"@type":"Answer","text":"不可以。在与他人的对局中使用引擎帮助违反国际象棋网站和俱乐部的公平竞赛规则。请用于训练：习题、棋书、与电脑对弈，以及赛后复盘自己的对局。"}},{"@type":"Question","name":"我的照片会被上传吗？","acceptedAnswer":{"@type":"Answer","text":"不会。棋盘在你的设备上识别和分析。我们的服务器只保存你的登录信息和订阅状态。"}},{"@type":"Question","name":"怎样算一局？","acceptedAnswer":{"@type":"Answer","text":"从你打开相机或上传照片开始算一局，持续三小时。演示棋盘不计入。"}},{"@type":"Question","name":"如何取消订阅？","acceptedAnswer":{"@type":"Answer","text":"随时通过 Paddle 收据邮件中的链接取消。已付费期间结束前仍可使用。"}},{"@type":"Question","name":"我需要什么？","acceptedAnswer":{"@type":"Answer","text":"一部较新的手机、平板或电脑，使用 Chrome、Safari、Edge 或 Firefox。相机不是必需的：也可以上传照片。"}}]}</script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Move Scanner">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preload" href="vendor/fonts/golos-text-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // turn on cross-origin isolation (threads) where the server can't send the headers
+    if (!window.crossOriginIsolated && window.isSecureContext && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('coi-sw.js').then((reg) => {
+        if (navigator.serviceWorker.controller || sessionStorage.getItem('coi-reload')) return;
+        sessionStorage.setItem('coi-reload', '1');
+        const go = () => location.reload();
+        if (reg.active) go(); else navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
+      }).catch(() => {});
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#app" aria-label="Chess Move Scanner">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 10V5a2 2 0 0 1 2-2h5M22 3h5a2 2 0 0 1 2 2v5M29 22v5a2 2 0 0 1-2 2h-5M10 29H5a2 2 0 0 1-2-2v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M11.5 23.5h10l-.9-3.3c2-1.3 3-3.6 2.6-6-.5-3.2-3.4-5.4-6.6-5.2l-3 1.9-.2 1.9-1.8 2.2 1.1 1.4 2.3-.8 1 .8-1.6 3.7z" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">Chess Move Scanner</span>
+    </a>
+    <nav class="topnav" data-i18n-aria="p.navLabel" aria-label="栏目">
+      <a href="#features" data-i18n="p.navFeatures">功能</a>
+      <a href="#pricing" data-i18n="p.navPricing">价格</a>
+      <a href="#faq" data-i18n="p.navFaq">常见问题</a>
+    </nav>
+    <div class="side-switch" role="radiogroup" data-i18n-aria="p.sideLabel" aria-label="你执哪一方？">
+      <button type="button" role="radio" data-color="w" aria-checked="true">
+        <img src="assets/pieces/wK.svg" alt="" width="20" height="20"><span data-i18n="p.white">白方</span>
+      </button>
+      <button type="button" role="radio" data-color="b" aria-checked="false">
+        <img src="assets/pieces/bK.svg" alt="" width="20" height="20"><span data-i18n="p.black">黑方</span>
+      </button>
+    </div>
+    <label class="lang-pick">
+      <span class="visually-hidden" data-i18n="p.language">语言</span>
+      <span class="lang-code" aria-hidden="true">ZH</span>
+      <select id="lang-select"><option value="en">EN · English</option><option value="bg">BG · Български</option><option value="de">DE · Deutsch</option><option value="es">ES · Español</option><option value="fr">FR · Français</option><option value="it">IT · Italiano</option><option value="pt">PT · Português</option><option value="ru">RU · Русский</option><option value="tr">TR · Türkçe</option><option value="hi">HI · हिन्दी</option><option value="zh" selected>ZH · 中文</option></select>
+    </label>
+    <button type="button" class="btn btn-line btn-account" id="btn-account" hidden><span>Sign in</span></button>
+    <button type="button" class="icon-btn" id="btn-settings" data-i18n-aria="p.settings" data-i18n-title="p.settings" aria-label="设置" title="设置">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+  </header>
+
+  <main>
+  <div class="app-band" id="app">
+  <div class="layout">
+    <section class="stage-col" data-i18n-aria="p.cameraLabel" aria-label="相机">
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted autoplay></video>
+        <canvas id="photo" hidden></canvas>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="stage-status" id="stage-status" hidden>
+          <span class="status-dot"></span><span id="status-text"></span>
+        </div>
+
+        <div class="welcome" id="welcome">
+          <div class="welcome-inner">
+            <h1 data-i18n="p.h1">拍下国际象棋棋盘，看到最佳着法</h1>
+            <p data-i18n="p.lede">支持木质棋子、屏幕和已经开始的对局。Stockfish 19 在你的手机上计算，照片从不离开手机。</p>
+            <div class="welcome-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-camera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                <span data-i18n="p.openCamera">打开相机</span>
+              </button>
+              <label class="btn btn-line btn-lg file-btn">
+                <input type="file" accept="image/*" id="file-input-welcome" class="visually-hidden">
+                <span data-i18n="p.choosePhoto">选择照片</span>
+              </label>
+            </div>
+            <button type="button" class="link-btn" id="btn-demo" data-i18n="p.tryDemo">先用演示棋盘试试</button>
+            <p class="welcome-error" id="camera-error" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-tools" id="stage-tools" hidden>
+        <button type="button" class="btn btn-primary btn-shoot" id="btn-shoot">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5.5" fill="currentColor"/></svg>
+          <span data-i18n="p.shoot">拍照</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-shoot" id="btn-retake" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span data-i18n="p.retake">重新拍照</span>
+        </button>
+        <label class="btn btn-line file-btn" data-i18n-title="p.galleryTitle" title="从相册选择照片">
+          <input type="file" accept="image/*" id="file-input" class="visually-hidden">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span data-i18n="p.gallery">相册</span>
+        </label>
+        <button type="button" class="btn btn-line" id="btn-corners" aria-pressed="false" data-i18n-title="p.adjustTitle" title="手动移动四个角" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 1-1 11-11-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6" cy="6" r="2" fill="currentColor"/><circle cx="18" cy="7" r="2" fill="currentColor"/><circle cx="17" cy="18" r="2" fill="currentColor"/><circle cx="6" cy="17" r="2" fill="currentColor"/></svg>
+          <span data-i18n="p.adjust">调整四角</span>
+        </button>
+        <label class="select-wrap" data-i18n-title="p.cameraLabel" title="相机">
+          <span class="visually-hidden" data-i18n="p.cameraLabel">相机</span>
+          <select id="camera-select" hidden></select>
+        </label>
+        <button type="button" class="btn btn-line" id="btn-stop" data-i18n-title="p.stopTitle" title="关闭相机">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+          <span data-i18n="p.stop">停止</span>
+        </button>
+      </div>
+
+      <ol class="setup-steps" id="setup-steps" data-i18n-aria="p.stepsLabel" aria-label="使用方法">
+        <li data-step="camera"><span class="step-mark"></span><div><strong data-i18n="p.step1">相机</strong><span data-i18n="p.step1t">打开相机，或从相册选择一张照片。</span></div></li>
+        <li data-step="photo"><span class="step-mark"></span><div><strong data-i18n="p.step2">第一张照片</strong><span data-i18n="p.step2t">拍下整个棋盘：初始局面或已在进行的对局。</span></div></li>
+        <li data-step="move"><span class="step-mark"></span><div><strong data-i18n="p.step3">每步之后</strong><span data-i18n="p.step3t">对手走完后再拍一张。双方的着法都会被识别。</span></div></li>
+      </ol>
+    </section>
+
+    <aside class="rail" data-i18n-aria="p.analysisLabel" aria-label="分析">
+      <section class="choices" id="choices" hidden aria-live="polite">
+        <h2 data-i18n="p.whichTitle">刚才走的是哪一步？</h2>
+        <p data-i18n="p.whichText">这张照片符合多种着法。照片上的箭头表示当前选中的一步。请选出正确的，或在下方棋盘上走出来。</p>
+        <div class="choice-list" id="choice-list"></div>
+        <button type="button" class="link-btn" id="btn-recognize" data-i18n="p.noneOfThese">都不是：重新识别照片中的所有棋子</button>
+      </section>
+
+      <section class="move-card" id="move-card" aria-live="polite">
+        <div class="mc-head">
+          <span class="mc-title" id="mc-title" data-i18n="p.yourMove">你的着法</span>
+          <span class="mc-engine" id="mc-engine" data-i18n="a.engineLoading">正在加载 Stockfish…</span>
+        </div>
+        <div class="mc-move" id="mc-move">
+          <span class="mc-placeholder">—</span>
+        </div>
+        <div class="mc-facts">
+          <div><span class="fact-label" data-i18n="p.eval">评估</span><span class="fact-value" id="mc-eval">—</span></div>
+          <div><span class="fact-label" data-i18n="p.depth">深度</span><span class="fact-value" id="mc-depth">—</span></div>
+          <div><span class="fact-label" data-i18n="p.wdl">胜 / 和 / 负</span><span class="fact-value" id="mc-wdl">—</span></div>
+        </div>
+        <ol class="mc-lines" id="mc-lines"></ol>
+        <button type="button" class="btn btn-ink" id="btn-played" data-i18n="p.played" hidden>我已走这步</button>
+      </section>
+
+      <section class="twin" data-i18n-aria="p.twinLabel" aria-label="识别出的局面">
+        <div class="evalbar" id="evalbar" aria-hidden="true"><div class="evalbar-fill" id="evalbar-fill"></div></div>
+        <div class="twin-board" id="twin-board"></div>
+      </section>
+
+      <div class="game-actions">
+        <button type="button" class="btn btn-line" id="btn-new" data-i18n="p.newGame">新对局</button>
+        <button type="button" class="btn btn-line" id="btn-edit" data-i18n="p.setPos">摆放局面</button>
+        <button type="button" class="btn btn-line" id="btn-undo" data-i18n="p.undo">悔棋</button>
+      </div>
+
+      <section class="scoresheet" data-i18n-aria="p.movesLabel" aria-label="已走着法">
+        <div class="scoresheet-head">
+          <h2 data-i18n="p.game">对局</h2>
+          <button type="button" class="link-btn" id="btn-copy-pgn" data-i18n="p.copyPgn">复制 PGN</button>
+        </div>
+        <ol class="moves" id="moves"></ol>
+        <p class="moves-empty" id="moves-empty" data-i18n="p.movesEmpty">开始下棋后，着法会显示在这里。</p>
+      </section>
+    </aside>
+  </div>
+  </div>
+
+  <div class="landing">
+    <section class="block" id="features" aria-labelledby="features-title">
+      <div class="block-head">
+        <h2 id="features-title" data-i18n="p.featTitle">为真实棋盘打造的国际象棋扫描器</h2>
+        <p data-i18n="p.featLede">把手机对准桌上、书中或屏幕上的对局。它会识别棋子、记录着法，并告诉你最强的一步。</p>
+      </div>
+      <dl class="features">
+        <div><dt data-i18n="p.f1">木质和塑料棋子</dt><dd data-i18n="p.f1t">用真实棋具照片训练的神经网络，在室内光线下、斜角拍摄时也能分清马和象。</dd></div>
+        <div><dt data-i18n="p.f2">屏幕和截图</dt><dd data-i18n="p.f2t">拍下显示器，或上传数字棋盘的截图。第二个网络可读取常见风格的 2D 棋子。</dd></div>
+        <div><dt data-i18n="p.f3">进行中的对局</dt><dd data-i18n="p.f3t">可从任意局面开始。第一张照片识别所有棋子，之后每张新照片都会与实际走出的着法对应。</dd></div>
+        <div><dt data-i18n="p.f4">设备上运行 Stockfish 19</dt><dd data-i18n="p.f4t">最强的开源引擎在浏览器中运行，充分利用手机或笔记本的所有核心。</dd></div>
+        <div><dt data-i18n="p.f5">照片留在你身边</dt><dd data-i18n="p.f5t">识别和分析都在你的设备上完成。照片从不上传。</dd></div>
+        <div><dt data-i18n="p.f6">用文字说明着法</dt><dd data-i18n="p.f6t">当一张照片符合多种着法时，你会看到文字说明和照片上的箭头，然后选出正确的一步。</dd></div>
+        <div><dt data-i18n="p.f7">记谱和 PGN</dt><dd data-i18n="p.f7t">每一步识别出的着法都会被记录。可将对局复制为 PGN，导入 Lichess、ChessBase 或任何数据库。</dd></div>
+        <div><dt data-i18n="p.f8">添加到主屏幕</dt><dd data-i18n="p.f8t">在 iPhone 或 Android 上添加到主屏幕，像应用一样打开。无需应用商店，无需安装。</dd></div>
+      </dl>
+    </section>
+
+    <section class="block" id="how" aria-labelledby="how-title">
+      <div class="block-head">
+        <h2 id="how-title" data-i18n="p.howTitle">工作原理</h2>
+      </div>
+      <ol class="how">
+        <li><h3 data-i18n="p.how1">选择你的一方</h3><p data-i18n="p.how1t">在顶部选择白方或黑方。只计算你的着法。</p></li>
+        <li><h3 data-i18n="p.how2">拍下棋盘</h3><p data-i18n="p.how2t">让 64 个格子都在画面中。棋盘和棋子会被自动找到。</p></li>
+        <li><h3 data-i18n="p.how3">按箭头走棋</h3><p data-i18n="p.how3t">最佳着法会画在你的照片上。对手应着后，再拍下一张。</p></li>
+      </ol>
+    </section>
+
+    <section class="block" id="pricing" aria-labelledby="pricing-title">
+      <div class="block-head">
+        <h2 id="pricing-title" data-i18n="p.priceTitle">价格</h2>
+        <p data-i18n="p.priceLede">先免费下一局，看看是否适合你的棋具。之后订阅只需一杯咖啡的价格。</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3 data-i18n="p.planFreeName">免费</h3>
+          <p class="plan-price"><span data-i18n="p.planFreePrice">€0</span></p>
+          <p class="plan-text" data-i18n="p.planFreeText">用相机或照片完整下一局。演示棋盘始终免费。</p>
+          <a class="btn btn-line" href="#app" data-i18n="p.planFreeCta">开始免费对局</a>
+        </div>
+        <div class="plan">
+          <h3 data-i18n="p.planMonthName">月付</h3>
+          <p class="plan-price"><span data-i18n="p.planMonthPrice">€2.49</span> <small data-i18n="p.perMonth">每月</small></p>
+          <p class="plan-text" data-i18n="p.planMonthText">不限对局次数。可随时取消。</p>
+          <a class="btn btn-line" href="#pricing" data-plan="monthly" data-i18n="p.subscribe">订阅</a>
+        </div>
+        <div class="plan plan-main">
+          <h3 data-i18n="p.planYearName">年付</h3>
+          <p class="plan-price"><span data-i18n="p.planYearPrice">€12.99</span> <small data-i18n="p.perYear">每年</small></p>
+          <p class="plan-text" data-i18n="p.planYearText">不限对局次数。不到月付价格的一半。</p>
+          <a class="btn btn-primary" href="#pricing" data-plan="yearly" data-i18n="p.subscribe">订阅</a>
+        </div>
+      </div>
+      <p class="fine" data-i18n="p.priceFine">价格含税。可用银行卡、PayPal、Apple Pay、Google Pay 及本地方式付款。付款由我们的经销商 Paddle 处理。</p>
+    </section>
+
+    <section class="block" id="faq" aria-labelledby="faq-title">
+      <div class="block-head">
+        <h2 id="faq-title" data-i18n="p.faqTitle">常见问题</h2>
+      </div>
+      <div class="faq">
+        <details><summary data-i18n="p.q1">所有棋具都能用吗？</summary><p data-i18n="p.q1a">标准比赛棋子效果最好。造型特殊的主题棋子可能识别错误；分析前你可以修正任何一格。</p></details>
+        <details><summary data-i18n="p.q2">可以在与真人的在线对局中使用吗？</summary><p data-i18n="p.q2a">不可以。在与他人的对局中使用引擎帮助违反国际象棋网站和俱乐部的公平竞赛规则。请用于训练：习题、棋书、与电脑对弈，以及赛后复盘自己的对局。</p></details>
+        <details><summary data-i18n="p.q3">我的照片会被上传吗？</summary><p data-i18n="p.q3a">不会。棋盘在你的设备上识别和分析。我们的服务器只保存你的登录信息和订阅状态。</p></details>
+        <details><summary data-i18n="p.q4">怎样算一局？</summary><p data-i18n="p.q4a">从你打开相机或上传照片开始算一局，持续三小时。演示棋盘不计入。</p></details>
+        <details><summary data-i18n="p.q5">如何取消订阅？</summary><p data-i18n="p.q5a">随时通过 Paddle 收据邮件中的链接取消。已付费期间结束前仍可使用。</p></details>
+        <details><summary data-i18n="p.q6">我需要什么？</summary><p data-i18n="p.q6a">一部较新的手机、平板或电脑，使用 Chrome、Safari、Edge 或 Firefox。相机不是必需的：也可以上传照片。</p></details>
+      </div>
+    </section>
+  </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-brand">Chess Move Scanner</p>
+      <nav class="footer-links" data-i18n-aria="p.legalLabel" aria-label="法律信息">
+        <a href="terms.html" data-i18n="p.terms">条款</a>
+        <a href="privacy.html" data-i18n="p.privacy">隐私</a>
+        <a href="refund.html" data-i18n="p.refunds">退款</a>
+        <a href="THIRD_PARTY_NOTICES.md" data-i18n="p.credits">致谢</a>
+      </nav>
+      <nav class="footer-langs" data-i18n-aria="p.language" aria-label="语言"><a href="./" hreflang="en" lang="en" data-lang="en">English</a>
+        <a href="bg/" hreflang="bg" lang="bg" data-lang="bg">Български</a>
+        <a href="de/" hreflang="de" lang="de" data-lang="de">Deutsch</a>
+        <a href="es/" hreflang="es" lang="es" data-lang="es">Español</a>
+        <a href="fr/" hreflang="fr" lang="fr" data-lang="fr">Français</a>
+        <a href="it/" hreflang="it" lang="it" data-lang="it">Italiano</a>
+        <a href="pt/" hreflang="pt" lang="pt" data-lang="pt">Português</a>
+        <a href="ru/" hreflang="ru" lang="ru" data-lang="ru">Русский</a>
+        <a href="tr/" hreflang="tr" lang="tr" data-lang="tr">Türkçe</a>
+        <a href="hi/" hreflang="hi" lang="hi" data-lang="hi">हिन्दी</a>
+        <a href="zh/" hreflang="zh" lang="zh" data-lang="zh" aria-current="page">中文</a></nav>
+    </div>
+  </footer>
+
+  <dialog class="sheet" id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="settings-title" data-i18n="p.settings">设置</h2>
+      <label class="field">
+        <span data-i18n="p.thinkTime">思考时间</span>
+        <select id="set-time">
+          <option value="1000" data-i18n="p.t1">1 秒，快速</option>
+          <option value="3000" selected data-i18n="p.t3">3 秒，推荐</option>
+          <option value="8000" data-i18n="p.t8">8 秒，更深入</option>
+          <option value="inf" data-i18n="p.tinf">直到停止，最精确</option>
+        </select>
+      </label>
+      <label class="field">
+        <span data-i18n="p.linesLabel">显示的变化数</span>
+        <select id="set-lines">
+          <option value="1" data-i18n="p.l1">只显示最佳着法</option>
+          <option value="2" data-i18n="p.l2">两个变化</option>
+          <option value="3" selected data-i18n="p.l3">三个变化</option>
+        </select>
+      </label>
+      <label class="toggle"><input type="checkbox" id="set-grid" checked><span data-i18n="p.optGrid">照片上显示网格</span></label>
+      <label class="toggle"><input type="checkbox" id="set-sound" checked><span data-i18n="p.optSound">识别出着法时发出提示音</span></label>
+      <label class="toggle"><input type="checkbox" id="set-voice"><span data-i18n="p.optVoice">朗读最佳着法</span></label>
+      <p class="sheet-note" id="engine-info"></p>
+      <div class="sheet-actions"><button class="btn btn-primary" value="close" data-i18n="p.done">完成</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet sheet-wide" id="editor-dialog" aria-labelledby="editor-title">
+    <form method="dialog" class="sheet-body editor">
+      <h2 id="editor-title" data-i18n="p.setPos">摆放局面</h2>
+      <p class="sheet-note" data-i18n="p.editorNote">选择一个棋子，再点击格子。用同一个棋子再点一次即可移除。“从照片识别”会用神经网络识别所有棋子；然后修正错误。</p>
+      <div class="editor-grid">
+        <div class="editor-board" id="editor-board"></div>
+        <div class="editor-side">
+          <div class="palette" id="palette" role="radiogroup" data-i18n-aria="p.paletteLabel" aria-label="要摆放的棋子"></div>
+          <fieldset class="field">
+            <legend data-i18n="p.toMove">轮到</legend>
+            <div class="seg">
+              <label><input type="radio" name="ed-turn" value="w" checked><span data-i18n="p.white">白方</span></label>
+              <label><input type="radio" name="ed-turn" value="b"><span data-i18n="p.black">黑方</span></label>
+            </div>
+          </fieldset>
+          <div class="editor-buttons">
+            <button type="button" class="btn btn-line" id="ed-start" data-i18n="p.startPos">初始局面</button>
+            <button type="button" class="btn btn-line" id="ed-clear" data-i18n="p.clear">清空</button>
+            <button type="button" class="btn btn-line" id="ed-scan" data-i18n="p.scan">从照片识别</button>
+          </div>
+          <label class="field">
+            <span>FEN</span>
+            <input type="text" id="ed-fen" spellcheck="false" autocomplete="off">
+          </label>
+          <p class="editor-error" id="ed-error" role="alert"></p>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn btn-line" value="cancel" data-i18n="p.cancel">取消</button>
+        <button class="btn btn-primary" id="ed-apply" value="apply" data-i18n="p.usePos">使用此局面</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="gate-dialog" aria-labelledby="gate-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="gate-title"></h2>
+      <p class="sheet-note" id="gate-text"></p>
+      <button type="button" class="btn btn-primary btn-lg btn-google" id="gate-signin">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z" fill="#FBBC05"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6z" fill="#EA4335"/></svg>
+        <span data-i18n="a.signInGoogle">使用 Google 继续</span>
+      </button>
+      <div class="gate-plans" id="gate-plans">
+        <a class="btn btn-line btn-lg" href="#pricing" data-plan="monthly" data-i18n="a.monthly">每月 €2.49</a>
+        <a class="btn btn-primary btn-lg" href="#pricing" data-plan="yearly" data-i18n="a.yearly">每年 €12.99</a>
+      </div>
+      <div class="sheet-actions"><button class="btn btn-line" value="close" data-i18n="p.notNow">以后再说</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="account-dialog" aria-labelledby="account-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="account-title" data-i18n="a.account">账户</h2>
+      <dl class="acc">
+        <div><dt data-i18n="a.email">邮箱</dt><dd id="acc-email"></dd></div>
+        <div><dt data-i18n="a.plan">方案</dt><dd><span id="acc-plan"></span> <span class="acc-renew" id="acc-renew"></span></dd></div>
+      </dl>
+      <div class="gate-plans" id="acc-plans" hidden>
+        <a class="btn btn-line" href="#pricing" data-plan="monthly" data-i18n="a.monthly">每月 €2.49</a>
+        <a class="btn btn-primary" href="#pricing" data-plan="yearly" data-i18n="a.yearly">每年 €12.99</a>
+      </div>
+      <p class="sheet-note" data-i18n="a.manage">如需取消或更改方案，请使用 Paddle 收据邮件中的链接。</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-line" id="acc-signout" data-i18n="a.signOut">退出登录</button>
+        <button class="btn btn-primary" value="close" data-i18n="p.done">完成</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script id="i18n" type="application/json">{"p.adjust":"调整四角","p.yourMove":"你的着法","a.camHttps":"相机只能通过安全连接（https://）或在 localhost 上使用。请通过这样的地址打开网站。","a.camDenied":"相机权限被拒绝。请点击地址栏旁的锁形图标允许访问，然后重试。","a.camNone":"未找到相机。请连接相机，或试试演示棋盘。","a.camBusy":"相机正被其他应用使用。请关闭该应用后重试。","a.camFail":"相机未能启动（{e}）。","a.camNoAccess":"此浏览器无法使用相机。你可以从相册选择照片。","a.camOrPhoto":"也可以选择已保存的照片。","a.cameraN":"相机 {n}","a.aimShoot":"将相机对准整个棋盘并拍照","a.badImage":"无法打开此图片。请尝试 JPG 或 PNG。","a.findingBoard":"正在寻找棋盘…","a.noBoard":"未找到棋盘。请把 4 个点拖到棋盘区域的四个角上，然后点“分析”。","a.reading":"正在识别局面…","a.notStart":"这不是初始局面，因此识别了所有棋子。","a.notGame":"照片与对局不符，因此识别了所有棋子。","a.readingPieces":"正在识别棋子…","a.readingPiecesPct":"正在识别棋子… {p}%","a.loadingNet":"正在加载神经网络…","a.loadingNetPct":"正在加载神经网络… {p}%（仅首次，约 35 MB）","a.checkPos":"请检查识别出的局面","a.checkFix":"请检查并修正错误（选择棋子，点击格子），然后点“使用此局面”。","a.unsurePieces.other":"有 {n} 个棋子不确定。","a.netFailed":"神经网络未能加载。请检查网络后重试，或手动摆放局面。","a.recognised":"已识别局面","a.unsureSquares.other":"已识别局面。有 {n} 个格子不太确定：如果着法看起来奇怪，请用“摆放局面”检查。","a.readScreen":"已从屏幕读取局面。","a.screenOff":"已从屏幕读取局面，但有些地方对不上{err}。请修正后点“使用此局面”。","a.nothing":"没有走棋","a.nothingSame":"没有走棋，局面相同","a.seen":"已识别：{moves}","a.same":"局面没有变化。","a.whichMove":"不确定走了哪一步，请选择","a.analyze":"分析","a.promo":"升变：{piece}。","a.change":"更改","a.newGameToast":"从初始局面开始新对局。请拍下棋盘。","a.posSet":"局面已设置。下一步之后请拍照。","a.undone":"已撤回 {san}。","a.engineInfo":"Stockfish 19（轻量 NNUE 网络），{flavor}{threads}。","a.threads":"，{n} 个线程","a.multi":"多线程","a.single":"单线程","a.engineFail":"Stockfish 未能加载","a.engineThinking":"Stockfish 正在思考…","a.engineLoading":"正在加载 Stockfish…","a.engineServe":"Stockfish 未能加载。请通过 Web 服务器打开网站（见 README）。","a.gameOver":"对局结束。","a.mateLose":"将杀。对手获胜。","a.mateWin":"将杀。你赢了。","a.stalemate":"逼和，和棋。","a.threefold":"三次重复，和棋。","a.material":"子力不足，和棋。","a.draw":"和棋。","a.endTitle":"对局结束","a.oppTurn":"对手走棋","a.oppWait":"等对手走完后，再拍一次棋盘。","a.ooShort":"短易位","a.oooShort":"长易位","a.wdl":"胜 {w}%，和 {d}%，负 {l}%","a.eraser":"橡皮：移除棋子","a.badFen":"无效的 FEN：{e}","a.sideInCheck":"不该走棋的一方不能处于被将军状态。","a.oneKing":"双方都必须各有一个王。","a.pawnRank":"兵不能位于第一或最后一横排。","a.impossible":"不可能的局面：{e}","a.shootFirst":"请先拍下棋盘，再进行识别。","a.seeN":"找到 {n} 个棋子。请把它们放到圆圈上：白圈是白子，黑圈是黑子。","a.seeNone":"照片中没有找到棋子。","a.dragCorners":"把 4 个点拖到棋盘区域的四个角上","a.recorded":"着法已记录。对手应着后请再拍一张。","a.pgnCopied":"PGN 已复制。","a.copyFail":"无法复制：浏览器阻止了剪贴板访问。","a.boardLabel":"国际象棋棋盘","a.mateSym":"M","a.files":"a,b,c,d,e,f,g,h","a.n.k":"王","a.n.q":"后","a.n.r":"车","a.n.b":"象","a.n.n":"马","a.n.p":"兵","a.w.k":"白王","a.w.q":"白后","a.w.r":"白车","a.w.b":"白象","a.w.n":"白马","a.w.p":"白兵","a.b.k":"黑王","a.b.q":"黑后","a.b.r":"黑车","a.b.b":"黑象","a.b.n":"黑马","a.b.p":"黑兵","a.x.w.q":"白后","a.x.w.r":"白车","a.x.w.b":"白象","a.x.w.n":"白马","a.x.w.p":"白兵","a.x.b.q":"黑后","a.x.b.r":"黑车","a.x.b.b":"黑象","a.x.b.n":"黑马","a.x.b.p":"黑兵","a.mv":"{piece}从 {from} 到 {to}","a.takes":"，吃掉{victim}","a.ep":"（吃过路兵）","a.becomes":"，并升变为{piece}","a.oo.w":"白方短易位","a.oo.b":"黑方短易位","a.ooo.w":"白方长易位","a.ooo.b":"黑方长易位","a.mate":"，将杀","a.check":"，将军","a.say.oo":"短易位","a.say.ooo":"长易位","a.say.to":"{piece}到 {sq}","a.say.takes":"{piece}在 {sq} 吃子","a.say.promo":"，升变为{piece}","a.say.mate":"，将杀","a.say.check":"，将军","a.signIn":"登录","a.signInGoogle":"使用 Google 继续","a.account":"账户","a.signOut":"退出登录","a.signedOut":"已退出登录。","a.email":"邮箱","a.plan":"方案","a.planFree":"免费（剩余免费对局：{n}）","a.planMonthly":"月付","a.planYearly":"年付","a.renews":"将于 {date} 续订","a.endsOn":"将于 {date} 到期","a.manage":"如需取消或更改方案，请使用 Paddle 收据邮件中的链接。","a.monthly":"每月 €2.49","a.yearly":"每年 €12.99","a.gateSignTitle":"登录后开始对局","a.gateSignText":"用相机或照片的第一局免费。请用 Google 登录，以便记录。","a.gateSubTitle":"免费对局已用完","a.gateSubText":"订阅后继续扫描：每月 €2.49 或每年 €12.99。演示棋盘仍然免费。","a.gateErr":"无法验证订阅。请检查网络后重试。","a.freeStarted":"免费对局已开始，持续三小时。","a.soon":"订阅即将开放。在此之前所有对局都免费。","a.thanks":"谢谢。你的订阅已生效；可能需要一分钟才会显示。"}</script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

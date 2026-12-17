@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff">
+  <title>Checkout · Chess Move Scanner</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .co { max-width: 34rem; margin: 0 auto; padding: clamp(32px, 8vw, 80px) 20px; }
+    .co h1 { font-size: 28px; margin: 0 0 10px; }
+    .co p { color: var(--muted); margin: 0 0 18px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 10V5a2 2 0 0 1 2-2h5M22 3h5a2 2 0 0 1 2 2v5M29 22v5a2 2 0 0 1-2 2h-5M10 29H5a2 2 0 0 1-2-2v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M11.5 23.5h10l-.9-3.3c2-1.3 3-3.6 2.6-6-.5-3.2-3.4-5.4-6.6-5.2l-3 1.9-.2 1.9-1.8 2.2 1.1 1.4 2.3-.8 1 .8-1.6 3.7z" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">Chess Move Scanner</span>
+    </a>
+  </header>
+  <main class="co">
+    <h1 id="co-title">Opening the secure checkout…</h1>
+    <p id="co-text">Payment is handled by Paddle. Your card details never reach this site.</p>
+    <a class="btn btn-line" id="co-back" href="./">Back to the app</a>
+  </main>
+
+  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+  <script type="module">
+    import { CONFIG } from './js/config.js';
+
+    const q = new URLSearchParams(location.search);
+    const plan = q.get('plan') === 'monthly' ? 'monthly' : 'yearly';
+    const lang = (q.get('lang') || 'en').toLowerCase();
+    const home = new URL(lang === 'en' ? './' : `${lang}/`, location.href).href;
+    document.getElementById('co-back').href = home;
+    const say = (title, text) => {
+      document.getElementById('co-title').textContent = title;
+      document.getElementById('co-text').textContent = text;
+    };
+
+    // languages Paddle's checkout speaks; the rest fall back to English
+    const PADDLE_LOCALE = { de: 'de', es: 'es', fr: 'fr', it: 'it', pt: 'pt', ru: 'ru', tr: 'tr', zh: 'zh-Hans' };
+    let session = null;
+    try { session = JSON.parse(localStorage.getItem('cms.session')); } catch { /* none */ }
+    const priceId = CONFIG.paddle.prices[plan];
+
+    if (!CONFIG.paddle.token || !priceId) {
+      say('Subscriptions open soon', 'Payments are not switched on yet. Until then every game is free.');
+    } else if (!session?.user?.id) {
+      say('Sign in first', 'Go back to the app and sign in with Google, then choose a plan again.');
+    } else if (!window.Paddle) {
+      say('The checkout did not load', 'Check your connection or turn off content blockers for this page, then reload.');
+    } else {
+      if (CONFIG.paddle.environment === 'sandbox') Paddle.Environment.set('sandbox');
+      Paddle.Initialize({
+        token: CONFIG.paddle.token,
+        eventCallback(ev) {
+          if (ev.name === 'checkout.completed') {
+            say('Thank you', 'Your subscription is active. Taking you back to the app…');
+            setTimeout(() => { location.href = `${home}?checkout=done`; }, 1500);
+          }
+          if (ev.name === 'checkout.closed') location.href = home;
+        },
+      });
+      Paddle.Checkout.open({
+        items: [{ priceId, quantity: 1 }],
+        customer: session.user.email ? { email: session.user.email } : undefined,
+        customData: { user_id: session.user.id },
+        settings: { displayMode: 'overlay', theme: 'light', locale: PADDLE_LOCALE[lang] || 'en', allowLogout: false },
+      });
+      say('Secure checkout', 'Complete the payment in the window that opened. It is run by Paddle, our reseller.');
+    }
+  </script>
+</body>
+</html>

@@ -93,7 +93,7 @@ export class Overlay {
     if (this.showGrid || this.editing) {
       ctx.save();
       ctx.lineWidth = this.editing ? 1.5 : 1;
-      ctx.strokeStyle = this.editing ? 'rgba(212,167,58,0.9)' : 'rgba(234,230,220,0.35)';
+      ctx.strokeStyle = this.editing ? 'rgba(242,165,22,0.9)' : 'rgba(234,230,220,0.35)';
       ctx.beginPath();
       for (let k = 0; k <= 8; k++) {
         const [x1, y1] = applyH(H, k, 0), [x2, y2] = applyH(H, k, 8);
@@ -112,8 +112,8 @@ export class Overlay {
       q.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.closePath();
       if (s.kind === 'alert') { ctx.fillStyle = 'rgba(217,84,63,0.35)'; ctx.strokeStyle = 'rgba(217,84,63,0.95)'; }
-      else if (s.kind === 'from') { ctx.fillStyle = 'rgba(212,167,58,0.22)'; ctx.strokeStyle = 'rgba(212,167,58,0.9)'; }
-      else if (s.kind === 'to') { ctx.fillStyle = 'rgba(212,167,58,0.38)'; ctx.strokeStyle = 'rgba(212,167,58,1)'; }
+      else if (s.kind === 'from') { ctx.fillStyle = 'rgba(242,165,22,0.22)'; ctx.strokeStyle = 'rgba(242,165,22,0.9)'; }
+      else if (s.kind === 'to') { ctx.fillStyle = 'rgba(242,165,22,0.38)'; ctx.strokeStyle = 'rgba(242,165,22,1)'; }
       else { ctx.fillStyle = 'rgba(234,230,220,0.18)'; ctx.strokeStyle = 'rgba(234,230,220,0.5)'; }
       ctx.lineWidth = 2;
       ctx.fill(); ctx.stroke();
@@ -149,7 +149,7 @@ export class Overlay {
     ctx.lineJoin = 'round';
     ctx.shadowColor = 'rgba(0,0,0,0.55)';
     ctx.shadowBlur = 10;
-    ctx.fillStyle = best ? css('--arrow-best') || '#d4a73a' : 'rgba(234,230,220,0.55)';
+    ctx.fillStyle = best ? css('--arrow-best') || '#f2a516' : 'rgba(234,230,220,0.55)';
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.lineWidth = best ? 2.5 : 1.5;
@@ -165,7 +165,7 @@ export class Overlay {
     ring.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
     ctx.closePath();
     ctx.lineWidth = best ? 3 : 2;
-    ctx.strokeStyle = best ? css('--arrow-best') || '#d4a73a' : 'rgba(234,230,220,0.55)';
+    ctx.strokeStyle = best ? css('--arrow-best') || '#f2a516' : 'rgba(234,230,220,0.55)';
     ctx.stroke();
     ctx.restore();
   }
@@ -178,17 +178,17 @@ export class Overlay {
       const label = names[(i - this.rotation + 4) % 4];
       ctx.beginPath();
       ctx.arc(x, y, 16, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(18,48,42,0.75)';
+      ctx.fillStyle = 'rgba(23,32,27,0.75)';
       ctx.fill();
       ctx.lineWidth = 3;
-      ctx.strokeStyle = '#d4a73a';
+      ctx.strokeStyle = '#f2a516';
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(x, y, 3, 0, Math.PI * 2);
-      ctx.fillStyle = '#d4a73a';
+      ctx.fillStyle = '#f2a516';
       ctx.fill();
       ctx.font = '600 13px "Golos Text", system-ui, sans-serif';
-      ctx.fillStyle = '#eae6dc';
+      ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.fillText(label, x, y - 24);
     });

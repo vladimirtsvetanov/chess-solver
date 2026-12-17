@@ -1,6 +1,8 @@
 // Camera access: permission, device choice (front / back / external),
 // friendly error messages.
 
+import { t } from './i18n.js';
+
 export class Camera {
   constructor(video) {
     this.video = video;
@@ -59,19 +61,19 @@ export class Camera {
 
   static explain(err) {
     if (!window.isSecureContext) {
-      return 'Камерата работи само през защитена връзка (https://) или на localhost. Отвори сайта през такъв адрес.';
+      return t('a.camHttps');
     }
     switch (err?.name) {
       case 'NotAllowedError':
       case 'SecurityError':
-        return 'Достъпът до камерата е отказан. Разреши го от иконата с катинарче до адреса и опитай отново.';
+        return t('a.camDenied');
       case 'NotFoundError':
       case 'OverconstrainedError':
-        return 'Не открих камера. Свържи камера или пробвай демо режима.';
+        return t('a.camNone');
       case 'NotReadableError':
-        return 'Камерата е заета от друго приложение. Затвори го и опитай отново.';
+        return t('a.camBusy');
       default:
-        return `Камерата не стартира (${err?.message || err}).`;
+        return t('a.camFail', { e: err?.message || err });
     }
   }
 }

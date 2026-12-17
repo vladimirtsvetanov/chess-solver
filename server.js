@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tiny static server for Шахматно око (no dependencies).
+// Tiny static server for Chess Move Scanner (no dependencies).
 //   node server.js            → http://localhost:8080
 //   node server.js --https    → https on your network, for testing on a phone
 //                               (self-signed certificate made with openssl)
@@ -37,12 +37,13 @@ function handler(req, res) {
   }
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Няма такъв файл'); return; }
+    // the checkout loads Paddle from its CDN, so it can't be cross-origin isolated
+    const isolate = !/(checkout|terms|privacy|refund)\.html$/.test(file);
     res.writeHead(200, {
       'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
       'Content-Length': st.size,
       'Cache-Control': 'no-cache',
-      'Cross-Origin-Opener-Policy': 'same-origin',
-      'Cross-Origin-Embedder-Policy': 'require-corp',
+      ...(isolate ? { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' } : {}),
       'Cross-Origin-Resource-Policy': 'same-origin',
       'X-Content-Type-Options': 'nosniff',
     });

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <meta name="theme-color" content="#ffffff">
+  <title data-i18n="p.title">Chess Move Scanner: शतरंज बोर्ड स्कैन करें, सबसे अच्छी चाल देखें</title>
+  <meta name="description" data-i18n-content="p.description" content="शतरंज बोर्ड, स्क्रीन या स्क्रीनशॉट की फ़ोटो लें और सबसे अच्छी चाल देखें। लकड़ी के मोहरे और चल रहे खेल पहचानता है। Stockfish 19 आपके फ़ोन पर चलता है, फ़ोटो आपके पास रहती हैं।">
+  <link rel="canonical" href="https://vladimirtsvetanov.github.io/chess-solver/hi/">
+  <link rel="alternate" hreflang="en" href="https://vladimirtsvetanov.github.io/chess-solver/">
+  <link rel="alternate" hreflang="bg" href="https://vladimirtsvetanov.github.io/chess-solver/bg/">
+  <link rel="alternate" hreflang="de" href="https://vladimirtsvetanov.github.io/chess-solver/de/">
+  <link rel="alternate" hreflang="es" href="https://vladimirtsvetanov.github.io/chess-solver/es/">
+  <link rel="alternate" hreflang="fr" href="https://vladimirtsvetanov.github.io/chess-solver/fr/">
+  <link rel="alternate" hreflang="it" href="https://vladimirtsvetanov.github.io/chess-solver/it/">
+  <link rel="alternate" hreflang="pt" href="https://vladimirtsvetanov.github.io/chess-solver/pt/">
+  <link rel="alternate" hreflang="ru" href="https://vladimirtsvetanov.github.io/chess-solver/ru/">
+  <link rel="alternate" hreflang="tr" href="https://vladimirtsvetanov.github.io/chess-solver/tr/">
+  <link rel="alternate" hreflang="hi" href="https://vladimirtsvetanov.github.io/chess-solver/hi/">
+  <link rel="alternate" hreflang="zh" href="https://vladimirtsvetanov.github.io/chess-solver/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://vladimirtsvetanov.github.io/chess-solver/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Chess Move Scanner">
+  <meta property="og:title" content="Chess Move Scanner: शतरंज बोर्ड स्कैन करें, सबसे अच्छी चाल देखें">
+  <meta property="og:description" content="शतरंज बोर्ड, स्क्रीन या स्क्रीनशॉट की फ़ोटो लें और सबसे अच्छी चाल देखें। लकड़ी के मोहरे और चल रहे खेल पहचानता है। Stockfish 19 आपके फ़ोन पर चलता है, फ़ोटो आपके पास रहती हैं।">
+  <meta property="og:url" content="https://vladimirtsvetanov.github.io/chess-solver/hi/">
+  <meta property="og:locale" content="hi_IN">
+  <meta property="og:image" content="https://vladimirtsvetanov.github.io/chess-solver/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Chess Move Scanner","url":"https://vladimirtsvetanov.github.io/chess-solver/hi/","inLanguage":"hi","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","description":"शतरंज बोर्ड, स्क्रीन या स्क्रीनशॉट की फ़ोटो लें और सबसे अच्छी चाल देखें। लकड़ी के मोहरे और चल रहे खेल पहचानता है। Stockfish 19 आपके फ़ोन पर चलता है, फ़ोटो आपके पास रहती हैं।","offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","name":"मुफ़्त"},{"@type":"Offer","price":"2.49","priceCurrency":"EUR","name":"मासिक"},{"@type":"Offer","price":"12.99","priceCurrency":"EUR","name":"वार्षिक"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"क्या यह हर शतरंज सेट के साथ काम करता है?","acceptedAnswer":{"@type":"Answer","text":"मानक टूर्नामेंट मोहरों के साथ सबसे अच्छा काम करता है। असामान्य थीम वाले मोहरे गलत पढ़े जा सकते हैं; विश्लेषण से पहले आप कोई भी खाना ठीक कर सकते हैं।"}},{"@type":"Question","name":"क्या मैं इसे लोगों के ख़िलाफ़ ऑनलाइन खेलों में इस्तेमाल कर सकता हूँ?","acceptedAnswer":{"@type":"Answer","text":"नहीं। दूसरे लोगों के ख़िलाफ़ खेलों में इंजन की मदद शतरंज साइटों और क्लबों के निष्पक्ष खेल नियमों को तोड़ती है। इसे अभ्यास के लिए इस्तेमाल करें: पहेलियाँ, किताबें, कंप्यूटर के ख़िलाफ़ खेल और खेल ख़त्म होने के बाद उनका विश्लेषण।"}},{"@type":"Question","name":"क्या मेरी फ़ोटो अपलोड होती हैं?","acceptedAnswer":{"@type":"Answer","text":"नहीं। बोर्ड आपके डिवाइस पर पहचाना और विश्लेषित किया जाता है। हमारा सर्वर सिर्फ़ आपका लॉगिन और सदस्यता रखता है।"}},{"@type":"Question","name":"खेल किसे कहते हैं?","acceptedAnswer":{"@type":"Answer","text":"खेल तब शुरू होता है जब आप कैमरा खोलते हैं या फ़ोटो अपलोड करते हैं, और तीन घंटे चलता है। डेमो बोर्ड नहीं गिना जाता।"}},{"@type":"Question","name":"मैं रद्द कैसे करूँ?","acceptedAnswer":{"@type":"Answer","text":"कभी भी, Paddle की रसीद ईमेल में दिए लिंक से। भुगतान की गई अवधि ख़त्म होने तक पहुँच बनी रहती है।"}},{"@type":"Question","name":"मुझे क्या चाहिए?","acceptedAnswer":{"@type":"Answer","text":"Chrome, Safari, Edge या Firefox वाला नया फ़ोन, टैबलेट या कंप्यूटर। कैमरा ज़रूरी नहीं: आप फ़ोटो अपलोड कर सकते हैं।"}}]}</script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Move Scanner">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preload" href="vendor/fonts/golos-text-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // turn on cross-origin isolation (threads) where the server can't send the headers
+    if (!window.crossOriginIsolated && window.isSecureContext && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('coi-sw.js').then((reg) => {
+        if (navigator.serviceWorker.controller || sessionStorage.getItem('coi-reload')) return;
+        sessionStorage.setItem('coi-reload', '1');
+        const go = () => location.reload();
+        if (reg.active) go(); else navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
+      }).catch(() => {});
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#app" aria-label="Chess Move Scanner">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 10V5a2 2 0 0 1 2-2h5M22 3h5a2 2 0 0 1 2 2v5M29 22v5a2 2 0 0 1-2 2h-5M10 29H5a2 2 0 0 1-2-2v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M11.5 23.5h10l-.9-3.3c2-1.3 3-3.6 2.6-6-.5-3.2-3.4-5.4-6.6-5.2l-3 1.9-.2 1.9-1.8 2.2 1.1 1.4 2.3-.8 1 .8-1.6 3.7z" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">Chess Move Scanner</span>
+    </a>
+    <nav class="topnav" data-i18n-aria="p.navLabel" aria-label="खंड">
+      <a href="#features" data-i18n="p.navFeatures">सुविधाएँ</a>
+      <a href="#pricing" data-i18n="p.navPricing">कीमत</a>
+      <a href="#faq" data-i18n="p.navFaq">सवाल</a>
+    </nav>
+    <div class="side-switch" role="radiogroup" data-i18n-aria="p.sideLabel" aria-label="आप किस रंग से खेल रहे हैं?">
+      <button type="button" role="radio" data-color="w" aria-checked="true">
+        <img src="assets/pieces/wK.svg" alt="" width="20" height="20"><span data-i18n="p.white">सफ़ेद</span>
+      </button>
+      <button type="button" role="radio" data-color="b" aria-checked="false">
+        <img src="assets/pieces/bK.svg" alt="" width="20" height="20"><span data-i18n="p.black">काला</span>
+      </button>
+    </div>
+    <label class="lang-pick">
+      <span class="visually-hidden" data-i18n="p.language">भाषा</span>
+      <span class="lang-code" aria-hidden="true">HI</span>
+      <select id="lang-select"><option value="en">EN · English</option><option value="bg">BG · Български</option><option value="de">DE · Deutsch</option><option value="es">ES · Español</option><option value="fr">FR · Français</option><option value="it">IT · Italiano</option><option value="pt">PT · Português</option><option value="ru">RU · Русский</option><option value="tr">TR · Türkçe</option><option value="hi" selected>HI · हिन्दी</option><option value="zh">ZH · 中文</option></select>
+    </label>
+    <button type="button" class="btn btn-line btn-account" id="btn-account" hidden><span>Sign in</span></button>
+    <button type="button" class="icon-btn" id="btn-settings" data-i18n-aria="p.settings" data-i18n-title="p.settings" aria-label="सेटिंग्स" title="सेटिंग्स">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+  </header>
+
+  <main>
+  <div class="app-band" id="app">
+  <div class="layout">
+    <section class="stage-col" data-i18n-aria="p.cameraLabel" aria-label="कैमरा">
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted autoplay></video>
+        <canvas id="photo" hidden></canvas>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="stage-status" id="stage-status" hidden>
+          <span class="status-dot"></span><span id="status-text"></span>
+        </div>
+
+        <div class="welcome" id="welcome">
+          <div class="welcome-inner">
+            <h1 data-i18n="p.h1">शतरंज बोर्ड की फ़ोटो लें और सबसे अच्छी चाल देखें</h1>
+            <p data-i18n="p.lede">लकड़ी के मोहरों, स्क्रीन और पहले से चल रहे खेलों पर काम करता है। Stockfish 19 आपके फ़ोन पर गणना करता है, और आपकी फ़ोटो कहीं नहीं जातीं।</p>
+            <div class="welcome-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-camera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                <span data-i18n="p.openCamera">कैमरा खोलें</span>
+              </button>
+              <label class="btn btn-line btn-lg file-btn">
+                <input type="file" accept="image/*" id="file-input-welcome" class="visually-hidden">
+                <span data-i18n="p.choosePhoto">फ़ोटो चुनें</span>
+              </label>
+            </div>
+            <button type="button" class="link-btn" id="btn-demo" data-i18n="p.tryDemo">पहले डेमो बोर्ड पर आज़माएँ</button>
+            <p class="welcome-error" id="camera-error" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-tools" id="stage-tools" hidden>
+        <button type="button" class="btn btn-primary btn-shoot" id="btn-shoot">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5.5" fill="currentColor"/></svg>
+          <span data-i18n="p.shoot">फ़ोटो लें</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-shoot" id="btn-retake" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span data-i18n="p.retake">नई फ़ोटो</span>
+        </button>
+        <label class="btn btn-line file-btn" data-i18n-title="p.galleryTitle" title="गैलरी से फ़ोटो चुनें">
+          <input type="file" accept="image/*" id="file-input" class="visually-hidden">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span data-i18n="p.gallery">गैलरी</span>
+        </label>
+        <button type="button" class="btn btn-line" id="btn-corners" aria-pressed="false" data-i18n-title="p.adjustTitle" title="कोनों को हाथ से खिसकाएँ" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 1-1 11-11-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6" cy="6" r="2" fill="currentColor"/><circle cx="18" cy="7" r="2" fill="currentColor"/><circle cx="17" cy="18" r="2" fill="currentColor"/><circle cx="6" cy="17" r="2" fill="currentColor"/></svg>
+          <span data-i18n="p.adjust">कोने ठीक करें</span>
+        </button>
+        <label class="select-wrap" data-i18n-title="p.cameraLabel" title="कैमरा">
+          <span class="visually-hidden" data-i18n="p.cameraLabel">कैमरा</span>
+          <select id="camera-select" hidden></select>
+        </label>
+        <button type="button" class="btn btn-line" id="btn-stop" data-i18n-title="p.stopTitle" title="कैमरा बंद करें">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+          <span data-i18n="p.stop">रोकें</span>
+        </button>
+      </div>
+
+      <ol class="setup-steps" id="setup-steps" data-i18n-aria="p.stepsLabel" aria-label="इस्तेमाल कैसे करें">
+        <li data-step="camera"><span class="step-mark"></span><div><strong data-i18n="p.step1">कैमरा</strong><span data-i18n="p.step1t">कैमरा खोलें या गैलरी से फ़ोटो चुनें।</span></div></li>
+        <li data-step="photo"><span class="step-mark"></span><div><strong data-i18n="p.step2">पहली फ़ोटो</strong><span data-i18n="p.step2t">पूरे बोर्ड की फ़ोटो लें: शुरुआती स्थिति या पहले से चल रहा खेल।</span></div></li>
+        <li data-step="move"><span class="step-mark"></span><div><strong data-i18n="p.step3">हर चाल के बाद</strong><span data-i18n="p.step3t">जब विरोधी चाल चल दे, फिर से फ़ोटो लें। दोनों चालें पहचानी जाती हैं।</span></div></li>
+      </ol>
+    </section>
+
+    <aside class="rail" data-i18n-aria="p.analysisLabel" aria-label="विश्लेषण">
+      <section class="choices" id="choices" hidden aria-live="polite">
+        <h2 data-i18n="p.whichTitle">कौन सी चाल चली गई?</h2>
+        <p data-i18n="p.whichText">फ़ोटो एक से ज़्यादा चालों से मेल खाती है। फ़ोटो पर तीर चिह्नित चाल दिखाता है। सही चाल चुनें या नीचे बोर्ड पर चलें।</p>
+        <div class="choice-list" id="choice-list"></div>
+        <button type="button" class="link-btn" id="btn-recognize" data-i18n="p.noneOfThese">इनमें से कोई नहीं: फ़ोटो से सारे मोहरे पढ़ें</button>
+      </section>
+
+      <section class="move-card" id="move-card" aria-live="polite">
+        <div class="mc-head">
+          <span class="mc-title" id="mc-title" data-i18n="p.yourMove">आपकी चाल</span>
+          <span class="mc-engine" id="mc-engine" data-i18n="a.engineLoading">Stockfish लोड हो रहा है…</span>
+        </div>
+        <div class="mc-move" id="mc-move">
+          <span class="mc-placeholder">—</span>
+        </div>
+        <div class="mc-facts">
+          <div><span class="fact-label" data-i18n="p.eval">आकलन</span><span class="fact-value" id="mc-eval">—</span></div>
+          <div><span class="fact-label" data-i18n="p.depth">गहराई</span><span class="fact-value" id="mc-depth">—</span></div>
+          <div><span class="fact-label" data-i18n="p.wdl">जीत / ड्रॉ / हार</span><span class="fact-value" id="mc-wdl">—</span></div>
+        </div>
+        <ol class="mc-lines" id="mc-lines"></ol>
+        <button type="button" class="btn btn-ink" id="btn-played" data-i18n="p.played" hidden>मैंने यह चाल चली</button>
+      </section>
+
+      <section class="twin" data-i18n-aria="p.twinLabel" aria-label="पहचानी गई स्थिति">
+        <div class="evalbar" id="evalbar" aria-hidden="true"><div class="evalbar-fill" id="evalbar-fill"></div></div>
+        <div class="twin-board" id="twin-board"></div>
+      </section>
+
+      <div class="game-actions">
+        <button type="button" class="btn btn-line" id="btn-new" data-i18n="p.newGame">नया खेल</button>
+        <button type="button" class="btn btn-line" id="btn-edit" data-i18n="p.setPos">स्थिति सेट करें</button>
+        <button type="button" class="btn btn-line" id="btn-undo" data-i18n="p.undo">चाल वापस</button>
+      </div>
+
+      <section class="scoresheet" data-i18n-aria="p.movesLabel" aria-label="चली गई चालें">
+        <div class="scoresheet-head">
+          <h2 data-i18n="p.game">खेल</h2>
+          <button type="button" class="link-btn" id="btn-copy-pgn" data-i18n="p.copyPgn">PGN कॉपी करें</button>
+        </div>
+        <ol class="moves" id="moves"></ol>
+        <p class="moves-empty" id="moves-empty" data-i18n="p.movesEmpty">खेलना शुरू करते ही चालें यहाँ दिखेंगी।</p>
+      </section>
+    </aside>
+  </div>
+  </div>
+
+  <div class="landing">
+    <section class="block" id="features" aria-labelledby="features-title">
+      <div class="block-head">
+        <h2 id="features-title" data-i18n="p.featTitle">असली बोर्ड के लिए शतरंज स्कैनर</h2>
+        <p data-i18n="p.featLede">फ़ोन को मेज़ पर, किताब में या स्क्रीन पर चल रहे खेल की ओर करें। यह मोहरे पहचानता है, चालें लिखता है और सबसे मज़बूत चाल बताता है।</p>
+      </div>
+      <dl class="features">
+        <div><dt data-i18n="p.f1">लकड़ी और प्लास्टिक के मोहरे</dt><dd data-i18n="p.f1t">असली सेट की फ़ोटो पर प्रशिक्षित न्यूरल नेटवर्क कमरे की रोशनी में और तिरछे कोण से भी घोड़े और ऊँट में फ़र्क करता है।</dd></div>
+        <div><dt data-i18n="p.f2">स्क्रीन और स्क्रीनशॉट</dt><dd data-i18n="p.f2t">मॉनिटर की फ़ोटो लें या डिजिटल बोर्ड का स्क्रीनशॉट अपलोड करें। दूसरा नेटवर्क आम शैलियों के 2D मोहरे पढ़ता है।</dd></div>
+        <div><dt data-i18n="p.f3">पहले से चल रहे खेल</dt><dd data-i18n="p.f3t">किसी भी स्थिति से शुरू करें। पहली फ़ोटो सारे मोहरे पढ़ती है; उसके बाद हर नई फ़ोटो चली गई चाल से मिलाई जाती है।</dd></div>
+        <div><dt data-i18n="p.f4">आपके डिवाइस पर Stockfish 19</dt><dd data-i18n="p.f4t">सबसे मज़बूत ओपन-सोर्स इंजन ब्राउज़र में चलता है और फ़ोन या लैपटॉप के सभी कोर इस्तेमाल करता है।</dd></div>
+        <div><dt data-i18n="p.f5">फ़ोटो आपके पास रहती हैं</dt><dd data-i18n="p.f5t">पहचान और विश्लेषण आपके डिवाइस पर होते हैं। फ़ोटो कभी अपलोड नहीं होतीं।</dd></div>
+        <div><dt data-i18n="p.f6">शब्दों में चालें</dt><dd data-i18n="p.f6t">जब फ़ोटो कई चालों से मेल खाती है, तो आप उन्हें लिखा हुआ और फ़ोटो पर बना हुआ देखते हैं और सही चुनते हैं।</dd></div>
+        <div><dt data-i18n="p.f7">स्कोरशीट और PGN</dt><dd data-i18n="p.f7t">हर पहचानी गई चाल लिखी जाती है। Lichess, ChessBase या किसी भी डेटाबेस के लिए खेल को PGN में कॉपी करें।</dd></div>
+        <div><dt data-i18n="p.f8">होम स्क्रीन पर</dt><dd data-i18n="p.f8t">iPhone या Android की होम स्क्रीन पर जोड़ें और ऐप की तरह खोलें। न स्टोर, न इंस्टॉल।</dd></div>
+      </dl>
+    </section>
+
+    <section class="block" id="how" aria-labelledby="how-title">
+      <div class="block-head">
+        <h2 id="how-title" data-i18n="p.howTitle">यह कैसे काम करता है</h2>
+      </div>
+      <ol class="how">
+        <li><h3 data-i18n="p.how1">अपना रंग चुनें</h3><p data-i18n="p.how1t">ऊपर सफ़ेद या काला चुनें। सिर्फ़ आपकी चालों की गणना होती है।</p></li>
+        <li><h3 data-i18n="p.how2">बोर्ड की फ़ोटो लें</h3><p data-i18n="p.how2t">फ़ोन ऐसे पकड़ें कि सभी 64 खाने फ़्रेम में हों। बोर्ड और मोहरे अपने आप मिल जाते हैं।</p></li>
+        <li><h3 data-i18n="p.how3">तीर वाली चाल चलें</h3><p data-i18n="p.how3t">सबसे अच्छी चाल आपकी फ़ोटो पर बनाई जाती है। विरोधी के जवाब के बाद अगली फ़ोटो लें।</p></li>
+      </ol>
+    </section>
+
+    <section class="block" id="pricing" aria-labelledby="pricing-title">
+      <div class="block-head">
+        <h2 id="pricing-title" data-i18n="p.priceTitle">कीमत</h2>
+        <p data-i18n="p.priceLede">यह देखने के लिए एक मुफ़्त खेल कि यह आपके सेट पर काम करता है या नहीं। उसके बाद एक कप कॉफ़ी की कीमत पर सदस्यता।</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3 data-i18n="p.planFreeName">मुफ़्त</h3>
+          <p class="plan-price"><span data-i18n="p.planFreePrice">€0</span></p>
+          <p class="plan-text" data-i18n="p.planFreeText">कैमरा या फ़ोटो के साथ एक पूरा खेल। डेमो बोर्ड हमेशा मुफ़्त है।</p>
+          <a class="btn btn-line" href="#app" data-i18n="p.planFreeCta">मुफ़्त खेल शुरू करें</a>
+        </div>
+        <div class="plan">
+          <h3 data-i18n="p.planMonthName">मासिक</h3>
+          <p class="plan-price"><span data-i18n="p.planMonthPrice">€2.49</span> <small data-i18n="p.perMonth">प्रति माह</small></p>
+          <p class="plan-text" data-i18n="p.planMonthText">असीमित खेल। कभी भी रद्द करें।</p>
+          <a class="btn btn-line" href="#pricing" data-plan="monthly" data-i18n="p.subscribe">सदस्यता लें</a>
+        </div>
+        <div class="plan plan-main">
+          <h3 data-i18n="p.planYearName">वार्षिक</h3>
+          <p class="plan-price"><span data-i18n="p.planYearPrice">€12.99</span> <small data-i18n="p.perYear">प्रति वर्ष</small></p>
+          <p class="plan-text" data-i18n="p.planYearText">असीमित खेल। मासिक भुगतान की आधी से भी कम कीमत।</p>
+          <a class="btn btn-primary" href="#pricing" data-plan="yearly" data-i18n="p.subscribe">सदस्यता लें</a>
+        </div>
+      </div>
+      <p class="fine" data-i18n="p.priceFine">कीमतों में कर शामिल है। कार्ड, PayPal, Apple Pay, Google Pay और स्थानीय तरीकों से भुगतान करें। भुगतान हमारे रीसेलर Paddle द्वारा संभाले जाते हैं।</p>
+    </section>
+
+    <section class="block" id="faq" aria-labelledby="faq-title">
+      <div class="block-head">
+        <h2 id="faq-title" data-i18n="p.faqTitle">सवाल</h2>
+      </div>
+      <div class="faq">
+        <details><summary data-i18n="p.q1">क्या यह हर शतरंज सेट के साथ काम करता है?</summary><p data-i18n="p.q1a">मानक टूर्नामेंट मोहरों के साथ सबसे अच्छा काम करता है। असामान्य थीम वाले मोहरे गलत पढ़े जा सकते हैं; विश्लेषण से पहले आप कोई भी खाना ठीक कर सकते हैं।</p></details>
+        <details><summary data-i18n="p.q2">क्या मैं इसे लोगों के ख़िलाफ़ ऑनलाइन खेलों में इस्तेमाल कर सकता हूँ?</summary><p data-i18n="p.q2a">नहीं। दूसरे लोगों के ख़िलाफ़ खेलों में इंजन की मदद शतरंज साइटों और क्लबों के निष्पक्ष खेल नियमों को तोड़ती है। इसे अभ्यास के लिए इस्तेमाल करें: पहेलियाँ, किताबें, कंप्यूटर के ख़िलाफ़ खेल और खेल ख़त्म होने के बाद उनका विश्लेषण।</p></details>
+        <details><summary data-i18n="p.q3">क्या मेरी फ़ोटो अपलोड होती हैं?</summary><p data-i18n="p.q3a">नहीं। बोर्ड आपके डिवाइस पर पहचाना और विश्लेषित किया जाता है। हमारा सर्वर सिर्फ़ आपका लॉगिन और सदस्यता रखता है।</p></details>
+        <details><summary data-i18n="p.q4">खेल किसे कहते हैं?</summary><p data-i18n="p.q4a">खेल तब शुरू होता है जब आप कैमरा खोलते हैं या फ़ोटो अपलोड करते हैं, और तीन घंटे चलता है। डेमो बोर्ड नहीं गिना जाता।</p></details>
+        <details><summary data-i18n="p.q5">मैं रद्द कैसे करूँ?</summary><p data-i18n="p.q5a">कभी भी, Paddle की रसीद ईमेल में दिए लिंक से। भुगतान की गई अवधि ख़त्म होने तक पहुँच बनी रहती है।</p></details>
+        <details><summary data-i18n="p.q6">मुझे क्या चाहिए?</summary><p data-i18n="p.q6a">Chrome, Safari, Edge या Firefox वाला नया फ़ोन, टैबलेट या कंप्यूटर। कैमरा ज़रूरी नहीं: आप फ़ोटो अपलोड कर सकते हैं।</p></details>
+      </div>
+    </section>
+  </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-brand">Chess Move Scanner</p>
+      <nav class="footer-links" data-i18n-aria="p.legalLabel" aria-label="कानूनी">
+        <a href="terms.html" data-i18n="p.terms">शर्तें</a>
+        <a href="privacy.html" data-i18n="p.privacy">गोपनीयता</a>
+        <a href="refund.html" data-i18n="p.refunds">रिफ़ंड</a>
+        <a href="THIRD_PARTY_NOTICES.md" data-i18n="p.credits">आभार</a>
+      </nav>
+      <nav class="footer-langs" data-i18n-aria="p.language" aria-label="भाषा"><a href="./" hreflang="en" lang="en" data-lang="en">English</a>
+        <a href="bg/" hreflang="bg" lang="bg" data-lang="bg">Български</a>
+        <a href="de/" hreflang="de" lang="de" data-lang="de">Deutsch</a>
+        <a href="es/" hreflang="es" lang="es" data-lang="es">Español</a>
+        <a href="fr/" hreflang="fr" lang="fr" data-lang="fr">Français</a>
+        <a href="it/" hreflang="it" lang="it" data-lang="it">Italiano</a>
+        <a href="pt/" hreflang="pt" lang="pt" data-lang="pt">Português</a>
+        <a href="ru/" hreflang="ru" lang="ru" data-lang="ru">Русский</a>
+        <a href="tr/" hreflang="tr" lang="tr" data-lang="tr">Türkçe</a>
+        <a href="hi/" hreflang="hi" lang="hi" data-lang="hi" aria-current="page">हिन्दी</a>
+        <a href="zh/" hreflang="zh" lang="zh" data-lang="zh">中文</a></nav>
+    </div>
+  </footer>
+
+  <dialog class="sheet" id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="settings-title" data-i18n="p.settings">सेटिंग्स</h2>
+      <label class="field">
+        <span data-i18n="p.thinkTime">सोचने का समय</span>
+        <select id="set-time">
+          <option value="1000" data-i18n="p.t1">1 सेकंड, तेज़</option>
+          <option value="3000" selected data-i18n="p.t3">3 सेकंड, सुझाया गया</option>
+          <option value="8000" data-i18n="p.t8">8 सेकंड, गहरा</option>
+          <option value="inf" data-i18n="p.tinf">रोकने तक, सबसे सटीक</option>
+        </select>
+      </label>
+      <label class="field">
+        <span data-i18n="p.linesLabel">दिखाई जाने वाली लाइनें</span>
+        <select id="set-lines">
+          <option value="1" data-i18n="p.l1">सिर्फ़ सबसे अच्छी चाल</option>
+          <option value="2" data-i18n="p.l2">दो लाइनें</option>
+          <option value="3" selected data-i18n="p.l3">तीन लाइनें</option>
+        </select>
+      </label>
+      <label class="toggle"><input type="checkbox" id="set-grid" checked><span data-i18n="p.optGrid">फ़ोटो पर ग्रिड</span></label>
+      <label class="toggle"><input type="checkbox" id="set-sound" checked><span data-i18n="p.optSound">चाल पहचानने पर आवाज़</span></label>
+      <label class="toggle"><input type="checkbox" id="set-voice"><span data-i18n="p.optVoice">सबसे अच्छी चाल बोलकर बताएँ</span></label>
+      <p class="sheet-note" id="engine-info"></p>
+      <div class="sheet-actions"><button class="btn btn-primary" value="close" data-i18n="p.done">हो गया</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet sheet-wide" id="editor-dialog" aria-labelledby="editor-title">
+    <form method="dialog" class="sheet-body editor">
+      <h2 id="editor-title" data-i18n="p.setPos">स्थिति सेट करें</h2>
+      <p class="sheet-note" data-i18n="p.editorNote">एक मोहरा चुनें और खाने पर टैप करें। उसी मोहरे से फिर टैप करने पर वह हट जाता है। “फ़ोटो से पढ़ें” न्यूरल नेटवर्क से सारे मोहरे पहचानता है; फिर गलतियाँ ठीक करें।</p>
+      <div class="editor-grid">
+        <div class="editor-board" id="editor-board"></div>
+        <div class="editor-side">
+          <div class="palette" id="palette" role="radiogroup" data-i18n-aria="p.paletteLabel" aria-label="रखने के लिए मोहरा"></div>
+          <fieldset class="field">
+            <legend data-i18n="p.toMove">चाल किसकी</legend>
+            <div class="seg">
+              <label><input type="radio" name="ed-turn" value="w" checked><span data-i18n="p.white">सफ़ेद</span></label>
+              <label><input type="radio" name="ed-turn" value="b"><span data-i18n="p.black">काला</span></label>
+            </div>
+          </fieldset>
+          <div class="editor-buttons">
+            <button type="button" class="btn btn-line" id="ed-start" data-i18n="p.startPos">शुरुआती स्थिति</button>
+            <button type="button" class="btn btn-line" id="ed-clear" data-i18n="p.clear">साफ़ करें</button>
+            <button type="button" class="btn btn-line" id="ed-scan" data-i18n="p.scan">फ़ोटो से पढ़ें</button>
+          </div>
+          <label class="field">
+            <span>FEN</span>
+            <input type="text" id="ed-fen" spellcheck="false" autocomplete="off">
+          </label>
+          <p class="editor-error" id="ed-error" role="alert"></p>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn btn-line" value="cancel" data-i18n="p.cancel">रद्द करें</button>
+        <button class="btn btn-primary" id="ed-apply" value="apply" data-i18n="p.usePos">यह स्थिति इस्तेमाल करें</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="gate-dialog" aria-labelledby="gate-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="gate-title"></h2>
+      <p class="sheet-note" id="gate-text"></p>
+      <button type="button" class="btn btn-primary btn-lg btn-google" id="gate-signin">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z" fill="#FBBC05"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6z" fill="#EA4335"/></svg>
+        <span data-i18n="a.signInGoogle">Google से जारी रखें</span>
+      </button>
+      <div class="gate-plans" id="gate-plans">
+        <a class="btn btn-line btn-lg" href="#pricing" data-plan="monthly" data-i18n="a.monthly">€2.49 प्रति माह</a>
+        <a class="btn btn-primary btn-lg" href="#pricing" data-plan="yearly" data-i18n="a.yearly">€12.99 प्रति वर्ष</a>
+      </div>
+      <div class="sheet-actions"><button class="btn btn-line" value="close" data-i18n="p.notNow">अभी नहीं</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="account-dialog" aria-labelledby="account-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="account-title" data-i18n="a.account">खाता</h2>
+      <dl class="acc">
+        <div><dt data-i18n="a.email">ईमेल</dt><dd id="acc-email"></dd></div>
+        <div><dt data-i18n="a.plan">प्लान</dt><dd><span id="acc-plan"></span> <span class="acc-renew" id="acc-renew"></span></dd></div>
+      </dl>
+      <div class="gate-plans" id="acc-plans" hidden>
+        <a class="btn btn-line" href="#pricing" data-plan="monthly" data-i18n="a.monthly">€2.49 प्रति माह</a>
+        <a class="btn btn-primary" href="#pricing" data-plan="yearly" data-i18n="a.yearly">€12.99 प्रति वर्ष</a>
+      </div>
+      <p class="sheet-note" data-i18n="a.manage">रद्द करने या प्लान बदलने के लिए Paddle की रसीद ईमेल का लिंक इस्तेमाल करें।</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-line" id="acc-signout" data-i18n="a.signOut">साइन आउट</button>
+        <button class="btn btn-primary" value="close" data-i18n="p.done">हो गया</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script id="i18n" type="application/json">{"p.adjust":"कोने ठीक करें","p.yourMove":"आपकी चाल","a.camHttps":"कैमरा सिर्फ़ सुरक्षित कनेक्शन (https://) या localhost पर काम करता है। साइट को ऐसे पते से खोलें।","a.camDenied":"कैमरा की अनुमति रोकी गई है। पते के पास ताले के आइकन से अनुमति दें और फिर से कोशिश करें।","a.camNone":"कोई कैमरा नहीं मिला। कैमरा जोड़ें या डेमो बोर्ड आज़माएँ।","a.camBusy":"कोई दूसरा ऐप कैमरा इस्तेमाल कर रहा है। उसे बंद करके फिर कोशिश करें।","a.camFail":"कैमरा शुरू नहीं हुआ ({e})।","a.camNoAccess":"यह ब्राउज़र कैमरा इस्तेमाल नहीं कर सकता। आप गैलरी से फ़ोटो चुन सकते हैं।","a.camOrPhoto":"आप सहेजी गई फ़ोटो भी चुन सकते हैं।","a.cameraN":"कैमरा {n}","a.aimShoot":"कैमरा पूरे बोर्ड की ओर करें और फ़ोटो लें","a.badImage":"यह इमेज नहीं खुली। JPG या PNG आज़माएँ।","a.findingBoard":"बोर्ड ढूँढ रहे हैं…","a.noBoard":"बोर्ड नहीं मिला। 4 बिंदुओं को खेल क्षेत्र के कोनों पर खींचें और “विश्लेषण करें” दबाएँ।","a.reading":"स्थिति पढ़ रहे हैं…","a.notStart":"यह शुरुआती स्थिति नहीं है, इसलिए सारे मोहरे पढ़े गए।","a.notGame":"फ़ोटो खेल से मेल नहीं खाती, इसलिए सारे मोहरे पढ़े गए।","a.readingPieces":"मोहरे पढ़ रहे हैं…","a.readingPiecesPct":"मोहरे पढ़ रहे हैं… {p}%","a.loadingNet":"न्यूरल नेटवर्क लोड हो रहा है…","a.loadingNetPct":"न्यूरल नेटवर्क लोड हो रहा है… {p}% (सिर्फ़ पहली बार, लगभग 35 MB)","a.checkPos":"पहचानी गई स्थिति जाँचें","a.checkFix":"इसे जाँचें और गलतियाँ ठीक करें (मोहरा चुनें, खाने पर टैप करें), फिर “यह स्थिति इस्तेमाल करें” दबाएँ।","a.unsurePieces.one":"{n} मोहरे के बारे में पक्का नहीं।","a.unsurePieces.other":"{n} मोहरों के बारे में पक्का नहीं।","a.netFailed":"न्यूरल नेटवर्क लोड नहीं हुआ। कनेक्शन जाँचकर फिर कोशिश करें, या स्थिति हाथ से सेट करें।","a.recognised":"स्थिति पहचानी गई","a.unsureSquares.one":"स्थिति पहचानी गई। {n} खाने के बारे में पूरी तरह पक्का नहीं: चाल अजीब लगे तो “स्थिति सेट करें” से जाँचें।","a.unsureSquares.other":"स्थिति पहचानी गई। {n} खानों के बारे में पूरी तरह पक्का नहीं: चाल अजीब लगे तो “स्थिति सेट करें” से जाँचें।","a.readScreen":"स्क्रीन से स्थिति पढ़ी गई।","a.screenOff":"स्क्रीन से स्थिति पढ़ी गई, पर कुछ मेल नहीं खा रहा{err}। इसे ठीक करें और “यह स्थिति इस्तेमाल करें” दबाएँ।","a.nothing":"कोई चाल नहीं चली गई","a.nothingSame":"कोई चाल नहीं चली गई, स्थिति वही है","a.seen":"पहचाना गया: {moves}","a.same":"स्थिति नहीं बदली।","a.whichMove":"पक्का नहीं कि कौन सी चाल चली गई। चुनें","a.analyze":"विश्लेषण करें","a.promo":"प्रमोशन: {piece}।","a.change":"बदलें","a.newGameToast":"शुरुआती स्थिति से नया खेल। बोर्ड की फ़ोटो लें।","a.posSet":"स्थिति सेट हो गई। अगली चाल के बाद फ़ोटो लें।","a.undone":"{san} वापस ली गई।","a.engineInfo":"Stockfish 19 (हल्का NNUE नेटवर्क), {flavor}{threads}।","a.threads":", {n} थ्रेड","a.multi":"मल्टी-थ्रेड","a.single":"सिंगल-थ्रेड","a.engineFail":"Stockfish लोड नहीं हुआ","a.engineThinking":"Stockfish सोच रहा है…","a.engineLoading":"Stockfish लोड हो रहा है…","a.engineServe":"Stockfish लोड नहीं हुआ। साइट को वेब सर्वर से खोलें (README देखें)।","a.gameOver":"खेल ख़त्म हो गया।","a.mateLose":"शह-मात। विरोधी जीता।","a.mateWin":"शह-मात। आप जीते।","a.stalemate":"स्टेलमेट, ड्रॉ।","a.threefold":"तीन बार दोहराव, ड्रॉ।","a.material":"अपर्याप्त सामग्री, ड्रॉ।","a.draw":"ड्रॉ।","a.endTitle":"खेल ख़त्म","a.oppTurn":"विरोधी की चाल","a.oppWait":"विरोधी के चाल चलने का इंतज़ार करें, फिर बोर्ड की फ़ोटो दोबारा लें।","a.ooShort":"छोटा कैसलिंग","a.oooShort":"बड़ा कैसलिंग","a.wdl":"जीत {w}%, ड्रॉ {d}%, हार {l}%","a.eraser":"रबर: मोहरा हटाएँ","a.badFen":"अमान्य FEN: {e}","a.sideInCheck":"जिसकी चाल नहीं है, वह पक्ष शह में नहीं हो सकता।","a.oneKing":"हर पक्ष के पास ठीक एक राजा होना चाहिए।","a.pawnRank":"प्यादे पहली या आख़िरी पंक्ति पर नहीं हो सकते।","a.impossible":"असंभव स्थिति: {e}","a.shootFirst":"पहले बोर्ड की फ़ोटो लें, फिर उसे पढ़ें।","a.seeN":"{n} मोहरे मिले। उन्हें घेरों पर रखें: सफ़ेद घेरा सफ़ेद मोहरा, काला घेरा काला मोहरा।","a.seeNone":"फ़ोटो में कोई मोहरा नहीं मिला।","a.dragCorners":"4 बिंदुओं को खेल क्षेत्र के कोनों पर खींचें","a.recorded":"चाल लिख ली गई। विरोधी के जवाब देने पर नई फ़ोटो लें।","a.pgnCopied":"PGN कॉपी हो गया।","a.copyFail":"कॉपी नहीं हो सका: ब्राउज़र ने क्लिपबोर्ड रोक दिया।","a.boardLabel":"शतरंज बोर्ड","a.mateSym":"M","a.files":"a,b,c,d,e,f,g,h","a.n.k":"राजा","a.n.q":"वज़ीर","a.n.r":"हाथी","a.n.b":"ऊँट","a.n.n":"घोड़ा","a.n.p":"प्यादा","a.w.k":"सफ़ेद राजा","a.w.q":"सफ़ेद वज़ीर","a.w.r":"सफ़ेद हाथी","a.w.b":"सफ़ेद ऊँट","a.w.n":"सफ़ेद घोड़ा","a.w.p":"सफ़ेद प्यादा","a.b.k":"काला राजा","a.b.q":"काला वज़ीर","a.b.r":"काला हाथी","a.b.b":"काला ऊँट","a.b.n":"काला घोड़ा","a.b.p":"काला प्यादा","a.x.w.q":"सफ़ेद वज़ीर","a.x.w.r":"सफ़ेद हाथी","a.x.w.b":"सफ़ेद ऊँट","a.x.w.n":"सफ़ेद घोड़ा","a.x.w.p":"सफ़ेद प्यादा","a.x.b.q":"काला वज़ीर","a.x.b.r":"काला हाथी","a.x.b.b":"काला ऊँट","a.x.b.n":"काला घोड़ा","a.x.b.p":"काला प्यादा","a.mv":"{piece} {from} से {to}","a.takes":", {victim} को मारता है","a.ep":" (एन पासां)","a.becomes":" और {piece} बनता है","a.oo.w":"सफ़ेद छोटा कैसलिंग करता है","a.oo.b":"काला छोटा कैसलिंग करता है","a.ooo.w":"सफ़ेद बड़ा कैसलिंग करता है","a.ooo.b":"काला बड़ा कैसलिंग करता है","a.mate":", मात","a.check":", शह","a.say.oo":"छोटा कैसलिंग","a.say.ooo":"बड़ा कैसलिंग","a.say.to":"{piece} {sq} पर","a.say.takes":"{piece} {sq} पर मारता है","a.say.promo":", {piece} बनता है","a.say.mate":", मात","a.say.check":", शह","a.signIn":"साइन इन","a.signInGoogle":"Google से जारी रखें","a.account":"खाता","a.signOut":"साइन आउट","a.signedOut":"साइन आउट हो गया।","a.email":"ईमेल","a.plan":"प्लान","a.planFree":"मुफ़्त (बचे मुफ़्त खेल: {n})","a.planMonthly":"मासिक","a.planYearly":"वार्षिक","a.renews":"{date} को नवीनीकरण","a.endsOn":"{date} को समाप्त","a.manage":"रद्द करने या प्लान बदलने के लिए Paddle की रसीद ईमेल का लिंक इस्तेमाल करें।","a.monthly":"€2.49 प्रति माह","a.yearly":"€12.99 प्रति वर्ष","a.gateSignTitle":"खेल शुरू करने के लिए साइन इन करें","a.gateSignText":"कैमरा या फ़ोटो के साथ आपका पहला खेल मुफ़्त है। Google से साइन इन करें ताकि उसे गिना जा सके।","a.gateSubTitle":"आपका मुफ़्त खेल इस्तेमाल हो चुका है","a.gateSubText":"सदस्यता के साथ स्कैन करते रहें: €2.49 प्रति माह या €12.99 प्रति वर्ष। डेमो बोर्ड मुफ़्त रहता है।","a.gateErr":"सदस्यता जाँची नहीं जा सकी। कनेक्शन जाँचकर फिर कोशिश करें।","a.freeStarted":"आपका मुफ़्त खेल शुरू हो गया। यह तीन घंटे चलता है।","a.soon":"सदस्यताएँ जल्द शुरू होंगी। तब तक हर खेल मुफ़्त है।","a.thanks":"धन्यवाद। आपकी सदस्यता सक्रिय है; दिखने में एक मिनट लग सकता है।"}</script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

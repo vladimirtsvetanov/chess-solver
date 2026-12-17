@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <meta name="theme-color" content="#ffffff">
+  <title data-i18n="p.title">Chess Move Scanner: шахматен скенер, снимай дъската и виж най-добрия ход</title>
+  <meta name="description" data-i18n-content="p.description" content="Снимай шахматна дъска, екран или скрийншот и виж най-добрия ход. Разпознава дървени фигури и партии в ход. Stockfish 19 работи в телефона ти, снимките остават при теб.">
+  <link rel="canonical" href="https://vladimirtsvetanov.github.io/chess-solver/bg/">
+  <link rel="alternate" hreflang="en" href="https://vladimirtsvetanov.github.io/chess-solver/">
+  <link rel="alternate" hreflang="bg" href="https://vladimirtsvetanov.github.io/chess-solver/bg/">
+  <link rel="alternate" hreflang="de" href="https://vladimirtsvetanov.github.io/chess-solver/de/">
+  <link rel="alternate" hreflang="es" href="https://vladimirtsvetanov.github.io/chess-solver/es/">
+  <link rel="alternate" hreflang="fr" href="https://vladimirtsvetanov.github.io/chess-solver/fr/">
+  <link rel="alternate" hreflang="it" href="https://vladimirtsvetanov.github.io/chess-solver/it/">
+  <link rel="alternate" hreflang="pt" href="https://vladimirtsvetanov.github.io/chess-solver/pt/">
+  <link rel="alternate" hreflang="ru" href="https://vladimirtsvetanov.github.io/chess-solver/ru/">
+  <link rel="alternate" hreflang="tr" href="https://vladimirtsvetanov.github.io/chess-solver/tr/">
+  <link rel="alternate" hreflang="hi" href="https://vladimirtsvetanov.github.io/chess-solver/hi/">
+  <link rel="alternate" hreflang="zh" href="https://vladimirtsvetanov.github.io/chess-solver/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://vladimirtsvetanov.github.io/chess-solver/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Chess Move Scanner">
+  <meta property="og:title" content="Chess Move Scanner: шахматен скенер, снимай дъската и виж най-добрия ход">
+  <meta property="og:description" content="Снимай шахматна дъска, екран или скрийншот и виж най-добрия ход. Разпознава дървени фигури и партии в ход. Stockfish 19 работи в телефона ти, снимките остават при теб.">
+  <meta property="og:url" content="https://vladimirtsvetanov.github.io/chess-solver/bg/">
+  <meta property="og:locale" content="bg_BG">
+  <meta property="og:image" content="https://vladimirtsvetanov.github.io/chess-solver/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Chess Move Scanner","url":"https://vladimirtsvetanov.github.io/chess-solver/bg/","inLanguage":"bg","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","description":"Снимай шахматна дъска, екран или скрийншот и виж най-добрия ход. Разпознава дървени фигури и партии в ход. Stockfish 19 работи в телефона ти, снимките остават при теб.","offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","name":"Безплатно"},{"@type":"Offer","price":"2.49","priceCurrency":"EUR","name":"Месечен"},{"@type":"Offer","price":"12.99","priceCurrency":"EUR","name":"Годишен"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Работи ли с всеки шахматен комплект?","acceptedAnswer":{"@type":"Answer","text":"Най-добре работи със стандартни турнирни фигури. Необичайни тематични фигури може да се объркат; всяко поле може да се поправи преди анализа."}},{"@type":"Question","name":"Мога ли да го ползвам в онлайн партии срещу хора?","acceptedAnswer":{"@type":"Answer","text":"Не. Помощ от двигател в партии срещу други хора нарушава правилата на шахматните сайтове и клубове. Ползвай го за тренировка: задачи, книги, игра срещу компютъра и разбор на собствените ти партии след края им."}},{"@type":"Question","name":"Качват ли се снимките ми?","acceptedAnswer":{"@type":"Answer","text":"Не. Дъската се разпознава и анализира в устройството ти. Сървърът ни пази само входа ти и абонамента."}},{"@type":"Question","name":"Какво се брои за партия?","acceptedAnswer":{"@type":"Answer","text":"Партията започва, когато отвориш камерата или качиш снимка, и трае три часа. Демо дъската не се брои."}},{"@type":"Question","name":"Как да прекратя абонамента?","acceptedAnswer":{"@type":"Answer","text":"По всяко време, от връзката в имейла с касовата бележка от Paddle. Достъпът остава до края на платения период."}},{"@type":"Question","name":"Какво ми трябва?","acceptedAnswer":{"@type":"Answer","text":"Сравнително нов телефон, таблет или компютър с Chrome, Safari, Edge или Firefox. Камерата не е задължителна: можеш да качваш снимки."}}]}</script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Move Scanner">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preload" href="vendor/fonts/golos-text-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // turn on cross-origin isolation (threads) where the server can't send the headers
+    if (!window.crossOriginIsolated && window.isSecureContext && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('coi-sw.js').then((reg) => {
+        if (navigator.serviceWorker.controller || sessionStorage.getItem('coi-reload')) return;
+        sessionStorage.setItem('coi-reload', '1');
+        const go = () => location.reload();
+        if (reg.active) go(); else navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
+      }).catch(() => {});
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#app" aria-label="Chess Move Scanner">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 10V5a2 2 0 0 1 2-2h5M22 3h5a2 2 0 0 1 2 2v5M29 22v5a2 2 0 0 1-2 2h-5M10 29H5a2 2 0 0 1-2-2v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M11.5 23.5h10l-.9-3.3c2-1.3 3-3.6 2.6-6-.5-3.2-3.4-5.4-6.6-5.2l-3 1.9-.2 1.9-1.8 2.2 1.1 1.4 2.3-.8 1 .8-1.6 3.7z" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">Chess Move Scanner</span>
+    </a>
+    <nav class="topnav" data-i18n-aria="p.navLabel" aria-label="Раздели">
+      <a href="#features" data-i18n="p.navFeatures">Възможности</a>
+      <a href="#pricing" data-i18n="p.navPricing">Цени</a>
+      <a href="#faq" data-i18n="p.navFaq">Въпроси</a>
+    </nav>
+    <div class="side-switch" role="radiogroup" data-i18n-aria="p.sideLabel" aria-label="С кои фигури играеш?">
+      <button type="button" role="radio" data-color="w" aria-checked="true">
+        <img src="assets/pieces/wK.svg" alt="" width="20" height="20"><span data-i18n="p.white">Белите</span>
+      </button>
+      <button type="button" role="radio" data-color="b" aria-checked="false">
+        <img src="assets/pieces/bK.svg" alt="" width="20" height="20"><span data-i18n="p.black">Черните</span>
+      </button>
+    </div>
+    <label class="lang-pick">
+      <span class="visually-hidden" data-i18n="p.language">Език</span>
+      <span class="lang-code" aria-hidden="true">BG</span>
+      <select id="lang-select"><option value="en">EN · English</option><option value="bg" selected>BG · Български</option><option value="de">DE · Deutsch</option><option value="es">ES · Español</option><option value="fr">FR · Français</option><option value="it">IT · Italiano</option><option value="pt">PT · Português</option><option value="ru">RU · Русский</option><option value="tr">TR · Türkçe</option><option value="hi">HI · हिन्दी</option><option value="zh">ZH · 中文</option></select>
+    </label>
+    <button type="button" class="btn btn-line btn-account" id="btn-account" hidden><span>Sign in</span></button>
+    <button type="button" class="icon-btn" id="btn-settings" data-i18n-aria="p.settings" data-i18n-title="p.settings" aria-label="Настройки" title="Настройки">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+  </header>
+
+  <main>
+  <div class="app-band" id="app">
+  <div class="layout">
+    <section class="stage-col" data-i18n-aria="p.cameraLabel" aria-label="Камера">
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted autoplay></video>
+        <canvas id="photo" hidden></canvas>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="stage-status" id="stage-status" hidden>
+          <span class="status-dot"></span><span id="status-text"></span>
+        </div>
+
+        <div class="welcome" id="welcome">
+          <div class="welcome-inner">
+            <h1 data-i18n="p.h1">Снимай шахматната дъска и виж най-добрия ход</h1>
+            <p data-i18n="p.lede">Работи с дървени фигури, с екрани и с партии, които вече текат. Stockfish 19 смята в телефона ти, а снимките не го напускат.</p>
+            <div class="welcome-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-camera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                <span data-i18n="p.openCamera">Отвори камерата</span>
+              </button>
+              <label class="btn btn-line btn-lg file-btn">
+                <input type="file" accept="image/*" id="file-input-welcome" class="visually-hidden">
+                <span data-i18n="p.choosePhoto">Избери снимка</span>
+              </label>
+            </div>
+            <button type="button" class="link-btn" id="btn-demo" data-i18n="p.tryDemo">Пробвай първо с демо дъска</button>
+            <p class="welcome-error" id="camera-error" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-tools" id="stage-tools" hidden>
+        <button type="button" class="btn btn-primary btn-shoot" id="btn-shoot">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5.5" fill="currentColor"/></svg>
+          <span data-i18n="p.shoot">Снимай дъската</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-shoot" id="btn-retake" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span data-i18n="p.retake">Нова снимка</span>
+        </button>
+        <label class="btn btn-line file-btn" data-i18n-title="p.galleryTitle" title="Избери снимка от галерията">
+          <input type="file" accept="image/*" id="file-input" class="visually-hidden">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span data-i18n="p.gallery">Галерия</span>
+        </label>
+        <button type="button" class="btn btn-line" id="btn-corners" aria-pressed="false" data-i18n-title="p.adjustTitle" title="Премести ъглите на ръка" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 1-1 11-11-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6" cy="6" r="2" fill="currentColor"/><circle cx="18" cy="7" r="2" fill="currentColor"/><circle cx="17" cy="18" r="2" fill="currentColor"/><circle cx="6" cy="17" r="2" fill="currentColor"/></svg>
+          <span data-i18n="p.adjust">Нагласи ъглите</span>
+        </button>
+        <label class="select-wrap" data-i18n-title="p.cameraLabel" title="Камера">
+          <span class="visually-hidden" data-i18n="p.cameraLabel">Камера</span>
+          <select id="camera-select" hidden></select>
+        </label>
+        <button type="button" class="btn btn-line" id="btn-stop" data-i18n-title="p.stopTitle" title="Спри камерата">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+          <span data-i18n="p.stop">Спри</span>
+        </button>
+      </div>
+
+      <ol class="setup-steps" id="setup-steps" data-i18n-aria="p.stepsLabel" aria-label="Как се използва">
+        <li data-step="camera"><span class="step-mark"></span><div><strong data-i18n="p.step1">Камера</strong><span data-i18n="p.step1t">Отвори камерата или избери снимка от галерията.</span></div></li>
+        <li data-step="photo"><span class="step-mark"></span><div><strong data-i18n="p.step2">Първа снимка</strong><span data-i18n="p.step2t">Снимай цялата дъска: началната позиция или партия, която вече върви.</span></div></li>
+        <li data-step="move"><span class="step-mark"></span><div><strong data-i18n="p.step3">След всеки ход</strong><span data-i18n="p.step3t">Когато противникът отговори, снимай пак. Разпознават се и двата хода.</span></div></li>
+      </ol>
+    </section>
+
+    <aside class="rail" data-i18n-aria="p.analysisLabel" aria-label="Анализ">
+      <section class="choices" id="choices" hidden aria-live="polite">
+        <h2 data-i18n="p.whichTitle">Кой ход беше изигран?</h2>
+        <p data-i18n="p.whichText">Снимката пасва на няколко хода. Стрелката на снимката показва отбелязания. Избери верния или го изиграй на дъската по-долу.</p>
+        <div class="choice-list" id="choice-list"></div>
+        <button type="button" class="link-btn" id="btn-recognize" data-i18n="p.noneOfThese">Нито един: разпознай всички фигури от снимката</button>
+      </section>
+
+      <section class="move-card" id="move-card" aria-live="polite">
+        <div class="mc-head">
+          <span class="mc-title" id="mc-title" data-i18n="p.yourMove">Твоят ход</span>
+          <span class="mc-engine" id="mc-engine" data-i18n="a.engineLoading">Зареждам Stockfish…</span>
+        </div>
+        <div class="mc-move" id="mc-move">
+          <span class="mc-placeholder">—</span>
+        </div>
+        <div class="mc-facts">
+          <div><span class="fact-label" data-i18n="p.eval">Оценка</span><span class="fact-value" id="mc-eval">—</span></div>
+          <div><span class="fact-label" data-i18n="p.depth">Дълбочина</span><span class="fact-value" id="mc-depth">—</span></div>
+          <div><span class="fact-label" data-i18n="p.wdl">Победа / реми / загуба</span><span class="fact-value" id="mc-wdl">—</span></div>
+        </div>
+        <ol class="mc-lines" id="mc-lines"></ol>
+        <button type="button" class="btn btn-ink" id="btn-played" data-i18n="p.played" hidden>Изиграх този ход</button>
+      </section>
+
+      <section class="twin" data-i18n-aria="p.twinLabel" aria-label="Разпозната позиция">
+        <div class="evalbar" id="evalbar" aria-hidden="true"><div class="evalbar-fill" id="evalbar-fill"></div></div>
+        <div class="twin-board" id="twin-board"></div>
+      </section>
+
+      <div class="game-actions">
+        <button type="button" class="btn btn-line" id="btn-new" data-i18n="p.newGame">Нова партия</button>
+        <button type="button" class="btn btn-line" id="btn-edit" data-i18n="p.setPos">Задай позиция</button>
+        <button type="button" class="btn btn-line" id="btn-undo" data-i18n="p.undo">Върни ход</button>
+      </div>
+
+      <section class="scoresheet" data-i18n-aria="p.movesLabel" aria-label="Изиграни ходове">
+        <div class="scoresheet-head">
+          <h2 data-i18n="p.game">Партия</h2>
+          <button type="button" class="link-btn" id="btn-copy-pgn" data-i18n="p.copyPgn">Копирай PGN</button>
+        </div>
+        <ol class="moves" id="moves"></ol>
+        <p class="moves-empty" id="moves-empty" data-i18n="p.movesEmpty">Ходовете ще се появят тук, щом започнеш да играеш.</p>
+      </section>
+    </aside>
+  </div>
+  </div>
+
+  <div class="landing">
+    <section class="block" id="features" aria-labelledby="features-title">
+      <div class="block-head">
+        <h2 id="features-title" data-i18n="p.featTitle">Шахматен скенер за истински дъски</h2>
+        <p data-i18n="p.featLede">Насочи телефона към партия на масата, в книга или на екран. Той разпознава фигурите, записва ходовете и ти казва най-силния ход.</p>
+      </div>
+      <dl class="features">
+        <div><dt data-i18n="p.f1">Дървени и пластмасови фигури</dt><dd data-i18n="p.f1t">Невронна мрежа, обучена на снимки на истински комплекти, различава кон от офицер на стайна светлина и под ъгъл.</dd></div>
+        <div><dt data-i18n="p.f2">Екрани и скрийншоти</dt><dd data-i18n="p.f2t">Снимай монитор или качи скрийншот на дигитална дъска. Втора мрежа чете плоските 2D фигури в най-честите стилове.</dd></div>
+        <div><dt data-i18n="p.f3">Партии, които вече текат</dt><dd data-i18n="p.f3t">Започни от всяка позиция. Първата снимка разпознава всички фигури, а всяка следваща се сравнява с изиграния ход.</dd></div>
+        <div><dt data-i18n="p.f4">Stockfish 19 в устройството ти</dt><dd data-i18n="p.f4t">Най-силният шахматен двигател с отворен код работи в браузъра и ползва всички ядра на телефона или лаптопа.</dd></div>
+        <div><dt data-i18n="p.f5">Снимките остават при теб</dt><dd data-i18n="p.f5t">Разпознаването и анализът стават в устройството ти. Снимките никога не се качват.</dd></div>
+        <div><dt data-i18n="p.f6">Ходове с думи</dt><dd data-i18n="p.f6t">Когато снимката пасва на няколко хода, виждаш ги написани и начертани на снимката и избираш верния.</dd></div>
+        <div><dt data-i18n="p.f7">Запис на партията и PGN</dt><dd data-i18n="p.f7t">Всеки разпознат ход се записва. Копирай партията като PGN за Lichess, ChessBase или друга база.</dd></div>
+        <div><dt data-i18n="p.f8">На началния екран</dt><dd data-i18n="p.f8t">Добави го на началния екран на iPhone или Android и го отваряй като приложение. Без магазин, без инсталиране.</dd></div>
+      </dl>
+    </section>
+
+    <section class="block" id="how" aria-labelledby="how-title">
+      <div class="block-head">
+        <h2 id="how-title" data-i18n="p.howTitle">Как работи</h2>
+      </div>
+      <ol class="how">
+        <li><h3 data-i18n="p.how1">Избери страна</h3><p data-i18n="p.how1t">Избери белите или черните горе. Смятат се само твоите ходове.</p></li>
+        <li><h3 data-i18n="p.how2">Снимай дъската</h3><p data-i18n="p.how2t">Дръж телефона така, че всичките 64 полета да са в кадър. Дъската и фигурите се намират сами.</p></li>
+        <li><h3 data-i18n="p.how3">Изиграй стрелката</h3><p data-i18n="p.how3t">Най-добрият ход е начертан на снимката. След отговора на противника снимай отново.</p></li>
+      </ol>
+    </section>
+
+    <section class="block" id="pricing" aria-labelledby="pricing-title">
+      <div class="block-head">
+        <h2 id="pricing-title" data-i18n="p.priceTitle">Цени</h2>
+        <p data-i18n="p.priceLede">Една безплатна партия, за да видиш дали работи с твоя комплект. След това абонамент на цената на едно кафе.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3 data-i18n="p.planFreeName">Безплатно</h3>
+          <p class="plan-price"><span data-i18n="p.planFreePrice">0 €</span></p>
+          <p class="plan-text" data-i18n="p.planFreeText">Една цяла партия с камерата или снимки. Демо дъската е винаги безплатна.</p>
+          <a class="btn btn-line" href="#app" data-i18n="p.planFreeCta">Започни безплатна партия</a>
+        </div>
+        <div class="plan">
+          <h3 data-i18n="p.planMonthName">Месечен</h3>
+          <p class="plan-price"><span data-i18n="p.planMonthPrice">2,49 €</span> <small data-i18n="p.perMonth">на месец</small></p>
+          <p class="plan-text" data-i18n="p.planMonthText">Неограничени партии. Спираш когато поискаш.</p>
+          <a class="btn btn-line" href="#pricing" data-plan="monthly" data-i18n="p.subscribe">Абонирай се</a>
+        </div>
+        <div class="plan plan-main">
+          <h3 data-i18n="p.planYearName">Годишен</h3>
+          <p class="plan-price"><span data-i18n="p.planYearPrice">12,99 €</span> <small data-i18n="p.perYear">на година</small></p>
+          <p class="plan-text" data-i18n="p.planYearText">Неограничени партии. Под половината от цената на месечния.</p>
+          <a class="btn btn-primary" href="#pricing" data-plan="yearly" data-i18n="p.subscribe">Абонирай се</a>
+        </div>
+      </div>
+      <p class="fine" data-i18n="p.priceFine">Цените са с ДДС. Плащане с карта, PayPal, Apple Pay, Google Pay и местни методи. Плащанията се обработват от Paddle, нашия дистрибутор.</p>
+    </section>
+
+    <section class="block" id="faq" aria-labelledby="faq-title">
+      <div class="block-head">
+        <h2 id="faq-title" data-i18n="p.faqTitle">Въпроси</h2>
+      </div>
+      <div class="faq">
+        <details><summary data-i18n="p.q1">Работи ли с всеки шахматен комплект?</summary><p data-i18n="p.q1a">Най-добре работи със стандартни турнирни фигури. Необичайни тематични фигури може да се объркат; всяко поле може да се поправи преди анализа.</p></details>
+        <details><summary data-i18n="p.q2">Мога ли да го ползвам в онлайн партии срещу хора?</summary><p data-i18n="p.q2a">Не. Помощ от двигател в партии срещу други хора нарушава правилата на шахматните сайтове и клубове. Ползвай го за тренировка: задачи, книги, игра срещу компютъра и разбор на собствените ти партии след края им.</p></details>
+        <details><summary data-i18n="p.q3">Качват ли се снимките ми?</summary><p data-i18n="p.q3a">Не. Дъската се разпознава и анализира в устройството ти. Сървърът ни пази само входа ти и абонамента.</p></details>
+        <details><summary data-i18n="p.q4">Какво се брои за партия?</summary><p data-i18n="p.q4a">Партията започва, когато отвориш камерата или качиш снимка, и трае три часа. Демо дъската не се брои.</p></details>
+        <details><summary data-i18n="p.q5">Как да прекратя абонамента?</summary><p data-i18n="p.q5a">По всяко време, от връзката в имейла с касовата бележка от Paddle. Достъпът остава до края на платения период.</p></details>
+        <details><summary data-i18n="p.q6">Какво ми трябва?</summary><p data-i18n="p.q6a">Сравнително нов телефон, таблет или компютър с Chrome, Safari, Edge или Firefox. Камерата не е задължителна: можеш да качваш снимки.</p></details>
+      </div>
+    </section>
+  </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-brand">Chess Move Scanner</p>
+      <nav class="footer-links" data-i18n-aria="p.legalLabel" aria-label="Правна информация">
+        <a href="terms.html" data-i18n="p.terms">Условия</a>
+        <a href="privacy.html" data-i18n="p.privacy">Поверителност</a>
+        <a href="refund.html" data-i18n="p.refunds">Връщане на пари</a>
+        <a href="THIRD_PARTY_NOTICES.md" data-i18n="p.credits">Благодарности</a>
+      </nav>
+      <nav class="footer-langs" data-i18n-aria="p.language" aria-label="Език"><a href="./" hreflang="en" lang="en" data-lang="en">English</a>
+        <a href="bg/" hreflang="bg" lang="bg" data-lang="bg" aria-current="page">Български</a>
+        <a href="de/" hreflang="de" lang="de" data-lang="de">Deutsch</a>
+        <a href="es/" hreflang="es" lang="es" data-lang="es">Español</a>
+        <a href="fr/" hreflang="fr" lang="fr" data-lang="fr">Français</a>
+        <a href="it/" hreflang="it" lang="it" data-lang="it">Italiano</a>
+        <a href="pt/" hreflang="pt" lang="pt" data-lang="pt">Português</a>
+        <a href="ru/" hreflang="ru" lang="ru" data-lang="ru">Русский</a>
+        <a href="tr/" hreflang="tr" lang="tr" data-lang="tr">Türkçe</a>
+        <a href="hi/" hreflang="hi" lang="hi" data-lang="hi">हिन्दी</a>
+        <a href="zh/" hreflang="zh" lang="zh" data-lang="zh">中文</a></nav>
+    </div>
+  </footer>
+
+  <dialog class="sheet" id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="settings-title" data-i18n="p.settings">Настройки</h2>
+      <label class="field">
+        <span data-i18n="p.thinkTime">Време за мислене</span>
+        <select id="set-time">
+          <option value="1000" data-i18n="p.t1">1 секунда, бързо</option>
+          <option value="3000" selected data-i18n="p.t3">3 секунди, препоръчително</option>
+          <option value="8000" data-i18n="p.t8">8 секунди, по-дълбоко</option>
+          <option value="inf" data-i18n="p.tinf">Докато не спра, най-точно</option>
+        </select>
+      </label>
+      <label class="field">
+        <span data-i18n="p.linesLabel">Варианти за показване</span>
+        <select id="set-lines">
+          <option value="1" data-i18n="p.l1">Само най-добрия ход</option>
+          <option value="2" data-i18n="p.l2">Два варианта</option>
+          <option value="3" selected data-i18n="p.l3">Три варианта</option>
+        </select>
+      </label>
+      <label class="toggle"><input type="checkbox" id="set-grid" checked><span data-i18n="p.optGrid">Мрежа върху снимката</span></label>
+      <label class="toggle"><input type="checkbox" id="set-sound" checked><span data-i18n="p.optSound">Звук при разпознат ход</span></label>
+      <label class="toggle"><input type="checkbox" id="set-voice"><span data-i18n="p.optVoice">Казвай най-добрия ход на глас</span></label>
+      <p class="sheet-note" id="engine-info"></p>
+      <div class="sheet-actions"><button class="btn btn-primary" value="close" data-i18n="p.done">Готово</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet sheet-wide" id="editor-dialog" aria-labelledby="editor-title">
+    <form method="dialog" class="sheet-body editor">
+      <h2 id="editor-title" data-i18n="p.setPos">Задай позиция</h2>
+      <p class="sheet-note" data-i18n="p.editorNote">Избери фигура и докосни поле. Повторно докосване със същата фигура я маха. „Разпознай от снимката“ чете всички фигури с невронната мрежа; после поправи грешките.</p>
+      <div class="editor-grid">
+        <div class="editor-board" id="editor-board"></div>
+        <div class="editor-side">
+          <div class="palette" id="palette" role="radiogroup" data-i18n-aria="p.paletteLabel" aria-label="Фигура за поставяне"></div>
+          <fieldset class="field">
+            <legend data-i18n="p.toMove">На ход са</legend>
+            <div class="seg">
+              <label><input type="radio" name="ed-turn" value="w" checked><span data-i18n="p.white">Белите</span></label>
+              <label><input type="radio" name="ed-turn" value="b"><span data-i18n="p.black">Черните</span></label>
+            </div>
+          </fieldset>
+          <div class="editor-buttons">
+            <button type="button" class="btn btn-line" id="ed-start" data-i18n="p.startPos">Начална позиция</button>
+            <button type="button" class="btn btn-line" id="ed-clear" data-i18n="p.clear">Изчисти</button>
+            <button type="button" class="btn btn-line" id="ed-scan" data-i18n="p.scan">Разпознай от снимката</button>
+          </div>
+          <label class="field">
+            <span>FEN</span>
+            <input type="text" id="ed-fen" spellcheck="false" autocomplete="off">
+          </label>
+          <p class="editor-error" id="ed-error" role="alert"></p>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn btn-line" value="cancel" data-i18n="p.cancel">Откажи</button>
+        <button class="btn btn-primary" id="ed-apply" value="apply" data-i18n="p.usePos">Използвай позицията</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="gate-dialog" aria-labelledby="gate-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="gate-title"></h2>
+      <p class="sheet-note" id="gate-text"></p>
+      <button type="button" class="btn btn-primary btn-lg btn-google" id="gate-signin">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z" fill="#FBBC05"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6z" fill="#EA4335"/></svg>
+        <span data-i18n="a.signInGoogle">Продължи с Google</span>
+      </button>
+      <div class="gate-plans" id="gate-plans">
+        <a class="btn btn-line btn-lg" href="#pricing" data-plan="monthly" data-i18n="a.monthly">2,49 € на месец</a>
+        <a class="btn btn-primary btn-lg" href="#pricing" data-plan="yearly" data-i18n="a.yearly">12,99 € на година</a>
+      </div>
+      <div class="sheet-actions"><button class="btn btn-line" value="close" data-i18n="p.notNow">Не сега</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="account-dialog" aria-labelledby="account-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="account-title" data-i18n="a.account">Профил</h2>
+      <dl class="acc">
+        <div><dt data-i18n="a.email">Имейл</dt><dd id="acc-email"></dd></div>
+        <div><dt data-i18n="a.plan">План</dt><dd><span id="acc-plan"></span> <span class="acc-renew" id="acc-renew"></span></dd></div>
+      </dl>
+      <div class="gate-plans" id="acc-plans" hidden>
+        <a class="btn btn-line" href="#pricing" data-plan="monthly" data-i18n="a.monthly">2,49 € на месец</a>
+        <a class="btn btn-primary" href="#pricing" data-plan="yearly" data-i18n="a.yearly">12,99 € на година</a>
+      </div>
+      <p class="sheet-note" data-i18n="a.manage">За да спреш или смениш плана, използвай връзката в имейла с касовата бележка от Paddle.</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-line" id="acc-signout" data-i18n="a.signOut">Изход</button>
+        <button class="btn btn-primary" value="close" data-i18n="p.done">Готово</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script id="i18n" type="application/json">{"p.adjust":"Нагласи ъглите","p.yourMove":"Твоят ход","a.camHttps":"Камерата работи само през защитена връзка (https://) или на localhost. Отвори сайта през такъв адрес.","a.camDenied":"Достъпът до камерата е отказан. Разреши го от иконата с катинарче до адреса и опитай отново.","a.camNone":"Не открих камера. Свържи камера или пробвай демо дъската.","a.camBusy":"Камерата е заета от друго приложение. Затвори го и опитай отново.","a.camFail":"Камерата не стартира ({e}).","a.camNoAccess":"Този браузър не дава достъп до камера. Можеш да избереш снимка от галерията.","a.camOrPhoto":"Можеш и да избереш готова снимка.","a.cameraN":"Камера {n}","a.aimShoot":"Насочи камерата към цялата дъска и снимай","a.badImage":"Не успях да отворя тази снимка. Пробвай с JPG или PNG.","a.findingBoard":"Търся дъската…","a.noBoard":"Не намерих дъската. Премести 4-те точки върху ъглите на полето и натисни „Анализирай“.","a.reading":"Разпознавам позицията…","a.notStart":"Това не е началната позиция, затова разпознах всички фигури.","a.notGame":"Снимката не съвпада с партията, затова разпознах всички фигури.","a.readingPieces":"Разпознавам фигурите…","a.readingPiecesPct":"Разпознавам фигурите… {p}%","a.loadingNet":"Зареждам невронната мрежа…","a.loadingNetPct":"Зареждам невронната мрежа… {p}% (само първия път, около 35 MB)","a.checkPos":"Провери разпознатата позиция","a.checkFix":"Провери я и поправи грешките (избери фигура и докосни поле), после натисни „Използвай позицията“.","a.unsurePieces.one":"Не съм сигурен за {n} фигура.","a.unsurePieces.other":"Не съм сигурен за {n} фигури.","a.netFailed":"Невронната мрежа не се зареди. Провери интернета и опитай пак или подреди позицията ръчно.","a.recognised":"Позицията е разпозната","a.unsureSquares.one":"Разпознах позицията. Не съм напълно сигурен за {n} поле: ако ходът изглежда странно, провери с „Задай позиция“.","a.unsureSquares.other":"Разпознах позицията. Не съм напълно сигурен за {n} полета: ако ходът изглежда странно, провери с „Задай позиция“.","a.readScreen":"Разпознах позицията от екрана.","a.screenOff":"Разпознах позицията от екрана, но нещо не се връзва{err}. Поправи я и натисни „Използвай позицията“.","a.nothing":"Нищо не е изиграно","a.nothingSame":"Нищо не е изиграно, позицията е същата","a.seen":"Разпознах: {moves}","a.same":"Позицията не се е променила.","a.whichMove":"Не съм сигурен кой ход е изигран. Избери","a.analyze":"Анализирай","a.promo":"Произвеждане: {piece}.","a.change":"Смени","a.newGameToast":"Нова партия от началната позиция. Снимай дъската.","a.posSet":"Позицията е зададена. Снимай дъската след следващия ход.","a.undone":"Върнах {san}.","a.engineInfo":"Stockfish 19 (лека NNUE мрежа), {flavor}{threads}.","a.threads":", {n} нишки","a.multi":"многонишков","a.single":"еднонишков","a.engineFail":"Stockfish не се зареди","a.engineThinking":"Stockfish мисли…","a.engineLoading":"Зареждам Stockfish…","a.engineServe":"Stockfish не се зареди. Отвори сайта през уеб сървър (виж README).","a.gameOver":"Партията свърши.","a.mateLose":"Мат. Противникът печели.","a.mateWin":"Мат. Ти печелиш.","a.stalemate":"Пат, реми.","a.threefold":"Трикратно повторение, реми.","a.material":"Недостатъчен материал, реми.","a.draw":"Реми.","a.endTitle":"Край на партията","a.oppTurn":"Ход на противника","a.oppWait":"Изчакай противника да изиграе и снимай дъската отново.","a.ooShort":"малка рокада","a.oooShort":"голяма рокада","a.wdl":"Победа {w}%, реми {d}%, загуба {l}%","a.eraser":"Гума: махни фигура","a.badFen":"Невалиден FEN: {e}","a.sideInCheck":"Страната, която не е на ход, не може да е под шах.","a.oneKing":"Всяка страна трябва да има точно един цар.","a.pawnRank":"Пешките не могат да стоят на първия или последния ред.","a.impossible":"Позицията е невъзможна: {e}","a.shootFirst":"Първо снимай дъската, после я разпознай.","a.seeN":"Виждам {n} фигури. Постави ги по кръговете: бял кръг е бяла фигура, черен е черна.","a.seeNone":"Не виждам фигури на снимката.","a.dragCorners":"Премести 4-те точки върху ъглите на игралното поле","a.recorded":"Записах хода. Снимай отново, когато противникът изиграе своя.","a.pgnCopied":"PGN е копиран.","a.copyFail":"Не успях да копирам: браузърът не позволи достъп до клипборда.","a.boardLabel":"Шахматна дъска","a.mateSym":"М","a.files":"а,бе,це,де,е,еф,ге,ха","a.n.k":"цар","a.n.q":"дама","a.n.r":"топ","a.n.b":"офицер","a.n.n":"кон","a.n.p":"пешка","a.w.k":"Бял цар","a.w.q":"Бяла дама","a.w.r":"Бял топ","a.w.b":"Бял офицер","a.w.n":"Бял кон","a.w.p":"Бяла пешка","a.b.k":"Черен цар","a.b.q":"Черна дама","a.b.r":"Черен топ","a.b.b":"Черен офицер","a.b.n":"Черен кон","a.b.p":"Черна пешка","a.x.w.q":"бялата дама","a.x.w.r":"белия топ","a.x.w.b":"белия офицер","a.x.w.n":"белия кон","a.x.w.p":"бялата пешка","a.x.b.q":"черната дама","a.x.b.r":"черния топ","a.x.b.b":"черния офицер","a.x.b.n":"черния кон","a.x.b.p":"черната пешка","a.mv":"{piece} от {from} на {to}","a.takes":", взима {victim}","a.ep":" (ан пасан)","a.becomes":" и става {piece}","a.oo.w":"Белите правят малка рокада","a.oo.b":"Черните правят малка рокада","a.ooo.w":"Белите правят голяма рокада","a.ooo.b":"Черните правят голяма рокада","a.mate":", мат","a.check":", шах","a.say.oo":"Малка рокада","a.say.ooo":"Голяма рокада","a.say.to":"{piece} на {sq}","a.say.takes":"{piece} взима на {sq}","a.say.promo":", произвежда {piece}","a.say.mate":", мат","a.say.check":", шах","a.signIn":"Вход","a.signInGoogle":"Продължи с Google","a.account":"Профил","a.signOut":"Изход","a.signedOut":"Излезе от профила.","a.email":"Имейл","a.plan":"План","a.planFree":"Безплатен (оставащи безплатни партии: {n})","a.planMonthly":"Месечен","a.planYearly":"Годишен","a.renews":"подновява се на {date}","a.endsOn":"изтича на {date}","a.manage":"За да спреш или смениш плана, използвай връзката в имейла с касовата бележка от Paddle.","a.monthly":"2,49 € на месец","a.yearly":"12,99 € на година","a.gateSignTitle":"Влез, за да започнеш партия","a.gateSignText":"Първата ти партия с камерата или снимки е безплатна. Влез с Google, за да я отбележим.","a.gateSubTitle":"Безплатната партия е използвана","a.gateSubText":"Продължи с абонамент: 2,49 € на месец или 12,99 € на година. Демо дъската остава безплатна.","a.gateErr":"Не успях да проверя абонамента. Провери интернета и опитай пак.","a.freeStarted":"Безплатната ти партия започна. Трае три часа.","a.soon":"Абонаментите стартират скоро. Дотогава всички партии са безплатни.","a.thanks":"Благодарим! Абонаментът е активен; може да се появи след около минута."}</script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

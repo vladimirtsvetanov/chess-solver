@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <meta name="theme-color" content="#ffffff">
+  <title data-i18n="p.title">Chess Move Scanner: сканер шахматной доски, лучший ход по фото</title>
+  <meta name="description" data-i18n-content="p.description" content="Сфотографируйте шахматную доску, экран или скриншот и узнайте лучший ход. Распознаёт деревянные фигуры и партии в процессе. Stockfish 19 считает на телефоне, фото остаются у вас.">
+  <link rel="canonical" href="https://vladimirtsvetanov.github.io/chess-solver/ru/">
+  <link rel="alternate" hreflang="en" href="https://vladimirtsvetanov.github.io/chess-solver/">
+  <link rel="alternate" hreflang="bg" href="https://vladimirtsvetanov.github.io/chess-solver/bg/">
+  <link rel="alternate" hreflang="de" href="https://vladimirtsvetanov.github.io/chess-solver/de/">
+  <link rel="alternate" hreflang="es" href="https://vladimirtsvetanov.github.io/chess-solver/es/">
+  <link rel="alternate" hreflang="fr" href="https://vladimirtsvetanov.github.io/chess-solver/fr/">
+  <link rel="alternate" hreflang="it" href="https://vladimirtsvetanov.github.io/chess-solver/it/">
+  <link rel="alternate" hreflang="pt" href="https://vladimirtsvetanov.github.io/chess-solver/pt/">
+  <link rel="alternate" hreflang="ru" href="https://vladimirtsvetanov.github.io/chess-solver/ru/">
+  <link rel="alternate" hreflang="tr" href="https://vladimirtsvetanov.github.io/chess-solver/tr/">
+  <link rel="alternate" hreflang="hi" href="https://vladimirtsvetanov.github.io/chess-solver/hi/">
+  <link rel="alternate" hreflang="zh" href="https://vladimirtsvetanov.github.io/chess-solver/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://vladimirtsvetanov.github.io/chess-solver/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Chess Move Scanner">
+  <meta property="og:title" content="Chess Move Scanner: сканер шахматной доски, лучший ход по фото">
+  <meta property="og:description" content="Сфотографируйте шахматную доску, экран или скриншот и узнайте лучший ход. Распознаёт деревянные фигуры и партии в процессе. Stockfish 19 считает на телефоне, фото остаются у вас.">
+  <meta property="og:url" content="https://vladimirtsvetanov.github.io/chess-solver/ru/">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:image" content="https://vladimirtsvetanov.github.io/chess-solver/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Chess Move Scanner","url":"https://vladimirtsvetanov.github.io/chess-solver/ru/","inLanguage":"ru","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","description":"Сфотографируйте шахматную доску, экран или скриншот и узнайте лучший ход. Распознаёт деревянные фигуры и партии в процессе. Stockfish 19 считает на телефоне, фото остаются у вас.","offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","name":"Бесплатно"},{"@type":"Offer","price":"2.49","priceCurrency":"EUR","name":"Месяц"},{"@type":"Offer","price":"12.99","priceCurrency":"EUR","name":"Год"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Работает ли с любым шахматным комплектом?","acceptedAnswer":{"@type":"Answer","text":"Лучше всего со стандартными турнирными фигурами. Необычные тематические фигуры могут распознаваться неверно; любое поле можно исправить до анализа."}},{"@type":"Question","name":"Можно ли пользоваться в онлайн-партиях против людей?","acceptedAnswer":{"@type":"Answer","text":"Нет. Подсказки движка в партиях против других людей нарушают правила честной игры шахматных сайтов и клубов. Используйте для тренировки: задачи, книги, игра с компьютером и разбор своих партий после их окончания."}},{"@type":"Question","name":"Мои фото загружаются куда-то?","acceptedAnswer":{"@type":"Answer","text":"Нет. Доска распознаётся и анализируется на вашем устройстве. Наш сервер хранит только вход и подписку."}},{"@type":"Question","name":"Что считается партией?","acceptedAnswer":{"@type":"Answer","text":"Партия начинается, когда вы открываете камеру или загружаете фото, и длится три часа. Демо-доска не считается."}},{"@type":"Question","name":"Как отменить подписку?","acceptedAnswer":{"@type":"Answer","text":"В любой момент по ссылке в письме-чеке от Paddle. Доступ сохраняется до конца оплаченного периода."}},{"@type":"Question","name":"Что мне нужно?","acceptedAnswer":{"@type":"Answer","text":"Современный телефон, планшет или компьютер с Chrome, Safari, Edge или Firefox. Камера не обязательна: можно загружать фото."}}]}</script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Move Scanner">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preload" href="vendor/fonts/golos-text-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // turn on cross-origin isolation (threads) where the server can't send the headers
+    if (!window.crossOriginIsolated && window.isSecureContext && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('coi-sw.js').then((reg) => {
+        if (navigator.serviceWorker.controller || sessionStorage.getItem('coi-reload')) return;
+        sessionStorage.setItem('coi-reload', '1');
+        const go = () => location.reload();
+        if (reg.active) go(); else navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
+      }).catch(() => {});
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#app" aria-label="Chess Move Scanner">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 10V5a2 2 0 0 1 2-2h5M22 3h5a2 2 0 0 1 2 2v5M29 22v5a2 2 0 0 1-2 2h-5M10 29H5a2 2 0 0 1-2-2v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M11.5 23.5h10l-.9-3.3c2-1.3 3-3.6 2.6-6-.5-3.2-3.4-5.4-6.6-5.2l-3 1.9-.2 1.9-1.8 2.2 1.1 1.4 2.3-.8 1 .8-1.6 3.7z" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">Chess Move Scanner</span>
+    </a>
+    <nav class="topnav" data-i18n-aria="p.navLabel" aria-label="Разделы">
+      <a href="#features" data-i18n="p.navFeatures">Возможности</a>
+      <a href="#pricing" data-i18n="p.navPricing">Цены</a>
+      <a href="#faq" data-i18n="p.navFaq">Вопросы</a>
+    </nav>
+    <div class="side-switch" role="radiogroup" data-i18n-aria="p.sideLabel" aria-label="За какой цвет вы играете?">
+      <button type="button" role="radio" data-color="w" aria-checked="true">
+        <img src="assets/pieces/wK.svg" alt="" width="20" height="20"><span data-i18n="p.white">Белые</span>
+      </button>
+      <button type="button" role="radio" data-color="b" aria-checked="false">
+        <img src="assets/pieces/bK.svg" alt="" width="20" height="20"><span data-i18n="p.black">Чёрные</span>
+      </button>
+    </div>
+    <label class="lang-pick">
+      <span class="visually-hidden" data-i18n="p.language">Язык</span>
+      <span class="lang-code" aria-hidden="true">RU</span>
+      <select id="lang-select"><option value="en">EN · English</option><option value="bg">BG · Български</option><option value="de">DE · Deutsch</option><option value="es">ES · Español</option><option value="fr">FR · Français</option><option value="it">IT · Italiano</option><option value="pt">PT · Português</option><option value="ru" selected>RU · Русский</option><option value="tr">TR · Türkçe</option><option value="hi">HI · हिन्दी</option><option value="zh">ZH · 中文</option></select>
+    </label>
+    <button type="button" class="btn btn-line btn-account" id="btn-account" hidden><span>Sign in</span></button>
+    <button type="button" class="icon-btn" id="btn-settings" data-i18n-aria="p.settings" data-i18n-title="p.settings" aria-label="Настройки" title="Настройки">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+  </header>
+
+  <main>
+  <div class="app-band" id="app">
+  <div class="layout">
+    <section class="stage-col" data-i18n-aria="p.cameraLabel" aria-label="Камера">
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted autoplay></video>
+        <canvas id="photo" hidden></canvas>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="stage-status" id="stage-status" hidden>
+          <span class="status-dot"></span><span id="status-text"></span>
+        </div>
+
+        <div class="welcome" id="welcome">
+          <div class="welcome-inner">
+            <h1 data-i18n="p.h1">Сфотографируйте шахматную доску и узнайте лучший ход</h1>
+            <p data-i18n="p.lede">Работает с деревянными фигурами, экранами и уже идущими партиями. Stockfish 19 считает на вашем телефоне, а фото его не покидают.</p>
+            <div class="welcome-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-camera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                <span data-i18n="p.openCamera">Открыть камеру</span>
+              </button>
+              <label class="btn btn-line btn-lg file-btn">
+                <input type="file" accept="image/*" id="file-input-welcome" class="visually-hidden">
+                <span data-i18n="p.choosePhoto">Выбрать фото</span>
+              </label>
+            </div>
+            <button type="button" class="link-btn" id="btn-demo" data-i18n="p.tryDemo">Сначала попробовать на демо-доске</button>
+            <p class="welcome-error" id="camera-error" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-tools" id="stage-tools" hidden>
+        <button type="button" class="btn btn-primary btn-shoot" id="btn-shoot">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5.5" fill="currentColor"/></svg>
+          <span data-i18n="p.shoot">Сделать фото</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-shoot" id="btn-retake" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span data-i18n="p.retake">Новое фото</span>
+        </button>
+        <label class="btn btn-line file-btn" data-i18n-title="p.galleryTitle" title="Выбрать фото из галереи">
+          <input type="file" accept="image/*" id="file-input" class="visually-hidden">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span data-i18n="p.gallery">Галерея</span>
+        </label>
+        <button type="button" class="btn btn-line" id="btn-corners" aria-pressed="false" data-i18n-title="p.adjustTitle" title="Передвинуть углы вручную" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 1-1 11-11-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6" cy="6" r="2" fill="currentColor"/><circle cx="18" cy="7" r="2" fill="currentColor"/><circle cx="17" cy="18" r="2" fill="currentColor"/><circle cx="6" cy="17" r="2" fill="currentColor"/></svg>
+          <span data-i18n="p.adjust">Поправить углы</span>
+        </button>
+        <label class="select-wrap" data-i18n-title="p.cameraLabel" title="Камера">
+          <span class="visually-hidden" data-i18n="p.cameraLabel">Камера</span>
+          <select id="camera-select" hidden></select>
+        </label>
+        <button type="button" class="btn btn-line" id="btn-stop" data-i18n-title="p.stopTitle" title="Выключить камеру">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+          <span data-i18n="p.stop">Стоп</span>
+        </button>
+      </div>
+
+      <ol class="setup-steps" id="setup-steps" data-i18n-aria="p.stepsLabel" aria-label="Как пользоваться">
+        <li data-step="camera"><span class="step-mark"></span><div><strong data-i18n="p.step1">Камера</strong><span data-i18n="p.step1t">Откройте камеру или выберите фото из галереи.</span></div></li>
+        <li data-step="photo"><span class="step-mark"></span><div><strong data-i18n="p.step2">Первое фото</strong><span data-i18n="p.step2t">Снимите всю доску: начальную позицию или уже идущую партию.</span></div></li>
+        <li data-step="move"><span class="step-mark"></span><div><strong data-i18n="p.step3">После каждого хода</strong><span data-i18n="p.step3t">Когда соперник ответит, сделайте новое фото. Распознаются оба хода.</span></div></li>
+      </ol>
+    </section>
+
+    <aside class="rail" data-i18n-aria="p.analysisLabel" aria-label="Анализ">
+      <section class="choices" id="choices" hidden aria-live="polite">
+        <h2 data-i18n="p.whichTitle">Какой ход был сделан?</h2>
+        <p data-i18n="p.whichText">Фото подходит к нескольким ходам. Стрелка на фото показывает выделенный. Выберите верный или сделайте его на доске ниже.</p>
+        <div class="choice-list" id="choice-list"></div>
+        <button type="button" class="link-btn" id="btn-recognize" data-i18n="p.noneOfThese">Ни один: распознать все фигуры на фото</button>
+      </section>
+
+      <section class="move-card" id="move-card" aria-live="polite">
+        <div class="mc-head">
+          <span class="mc-title" id="mc-title" data-i18n="p.yourMove">Ваш ход</span>
+          <span class="mc-engine" id="mc-engine" data-i18n="a.engineLoading">Загружаю Stockfish…</span>
+        </div>
+        <div class="mc-move" id="mc-move">
+          <span class="mc-placeholder">—</span>
+        </div>
+        <div class="mc-facts">
+          <div><span class="fact-label" data-i18n="p.eval">Оценка</span><span class="fact-value" id="mc-eval">—</span></div>
+          <div><span class="fact-label" data-i18n="p.depth">Глубина</span><span class="fact-value" id="mc-depth">—</span></div>
+          <div><span class="fact-label" data-i18n="p.wdl">Победа / ничья / поражение</span><span class="fact-value" id="mc-wdl">—</span></div>
+        </div>
+        <ol class="mc-lines" id="mc-lines"></ol>
+        <button type="button" class="btn btn-ink" id="btn-played" data-i18n="p.played" hidden>Я сделал этот ход</button>
+      </section>
+
+      <section class="twin" data-i18n-aria="p.twinLabel" aria-label="Распознанная позиция">
+        <div class="evalbar" id="evalbar" aria-hidden="true"><div class="evalbar-fill" id="evalbar-fill"></div></div>
+        <div class="twin-board" id="twin-board"></div>
+      </section>
+
+      <div class="game-actions">
+        <button type="button" class="btn btn-line" id="btn-new" data-i18n="p.newGame">Новая партия</button>
+        <button type="button" class="btn btn-line" id="btn-edit" data-i18n="p.setPos">Задать позицию</button>
+        <button type="button" class="btn btn-line" id="btn-undo" data-i18n="p.undo">Вернуть ход</button>
+      </div>
+
+      <section class="scoresheet" data-i18n-aria="p.movesLabel" aria-label="Сделанные ходы">
+        <div class="scoresheet-head">
+          <h2 data-i18n="p.game">Партия</h2>
+          <button type="button" class="link-btn" id="btn-copy-pgn" data-i18n="p.copyPgn">Копировать PGN</button>
+        </div>
+        <ol class="moves" id="moves"></ol>
+        <p class="moves-empty" id="moves-empty" data-i18n="p.movesEmpty">Ходы появятся здесь, когда вы начнёте играть.</p>
+      </section>
+    </aside>
+  </div>
+  </div>
+
+  <div class="landing">
+    <section class="block" id="features" aria-labelledby="features-title">
+      <div class="block-head">
+        <h2 id="features-title" data-i18n="p.featTitle">Шахматный сканер для настоящих досок</h2>
+        <p data-i18n="p.featLede">Наведите телефон на партию на столе, в книге или на экране. Он распознаёт фигуры, записывает ходы и подсказывает сильнейший ход.</p>
+      </div>
+      <dl class="features">
+        <div><dt data-i18n="p.f1">Деревянные и пластиковые фигуры</dt><dd data-i18n="p.f1t">Нейросеть, обученная на фото настоящих комплектов, отличает коня от слона при комнатном свете и под углом.</dd></div>
+        <div><dt data-i18n="p.f2">Экраны и скриншоты</dt><dd data-i18n="p.f2t">Сфотографируйте монитор или загрузите скриншот цифровой доски. Вторая нейросеть читает плоские 2D-фигуры популярных стилей.</dd></div>
+        <div><dt data-i18n="p.f3">Уже идущие партии</dt><dd data-i18n="p.f3t">Начните с любой позиции. Первое фото распознаёт все фигуры, а каждое следующее сопоставляется со сделанным ходом.</dd></div>
+        <div><dt data-i18n="p.f4">Stockfish 19 на вашем устройстве</dt><dd data-i18n="p.f4t">Сильнейший шахматный движок с открытым кодом работает в браузере и использует все ядра телефона или ноутбука.</dd></div>
+        <div><dt data-i18n="p.f5">Фото остаются у вас</dt><dd data-i18n="p.f5t">Распознавание и анализ происходят на устройстве. Фото никуда не загружаются.</dd></div>
+        <div><dt data-i18n="p.f6">Ходы словами</dt><dd data-i18n="p.f6t">Если фото подходит к нескольким ходам, вы видите их текстом и стрелками на фото и выбираете верный.</dd></div>
+        <div><dt data-i18n="p.f7">Запись партии и PGN</dt><dd data-i18n="p.f7t">Каждый распознанный ход записывается. Скопируйте партию в PGN для Lichess, ChessBase или любой базы.</dd></div>
+        <div><dt data-i18n="p.f8">На главном экране</dt><dd data-i18n="p.f8t">Добавьте на главный экран iPhone или Android и открывайте как приложение. Без магазина и установки.</dd></div>
+      </dl>
+    </section>
+
+    <section class="block" id="how" aria-labelledby="how-title">
+      <div class="block-head">
+        <h2 id="how-title" data-i18n="p.howTitle">Как это работает</h2>
+      </div>
+      <ol class="how">
+        <li><h3 data-i18n="p.how1">Выберите цвет</h3><p data-i18n="p.how1t">Выберите белые или чёрные вверху. Считаются только ваши ходы.</p></li>
+        <li><h3 data-i18n="p.how2">Сфотографируйте доску</h3><p data-i18n="p.how2t">Держите телефон так, чтобы все 64 поля были в кадре. Доска и фигуры находятся автоматически.</p></li>
+        <li><h3 data-i18n="p.how3">Сыграйте по стрелке</h3><p data-i18n="p.how3t">Лучший ход нарисован на вашем фото. После ответа соперника сделайте следующее фото.</p></li>
+      </ol>
+    </section>
+
+    <section class="block" id="pricing" aria-labelledby="pricing-title">
+      <div class="block-head">
+        <h2 id="pricing-title" data-i18n="p.priceTitle">Цены</h2>
+        <p data-i18n="p.priceLede">Одна бесплатная партия, чтобы проверить ваш комплект. Дальше подписка по цене чашки кофе.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3 data-i18n="p.planFreeName">Бесплатно</h3>
+          <p class="plan-price"><span data-i18n="p.planFreePrice">0 €</span></p>
+          <p class="plan-text" data-i18n="p.planFreeText">Одна полная партия с камерой или фото. Демо-доска всегда бесплатна.</p>
+          <a class="btn btn-line" href="#app" data-i18n="p.planFreeCta">Начать бесплатную партию</a>
+        </div>
+        <div class="plan">
+          <h3 data-i18n="p.planMonthName">Месяц</h3>
+          <p class="plan-price"><span data-i18n="p.planMonthPrice">2,49 €</span> <small data-i18n="p.perMonth">в месяц</small></p>
+          <p class="plan-text" data-i18n="p.planMonthText">Без ограничений. Отмена в любой момент.</p>
+          <a class="btn btn-line" href="#pricing" data-plan="monthly" data-i18n="p.subscribe">Подписаться</a>
+        </div>
+        <div class="plan plan-main">
+          <h3 data-i18n="p.planYearName">Год</h3>
+          <p class="plan-price"><span data-i18n="p.planYearPrice">12,99 €</span> <small data-i18n="p.perYear">в год</small></p>
+          <p class="plan-text" data-i18n="p.planYearText">Без ограничений. Меньше половины цены помесячной оплаты.</p>
+          <a class="btn btn-primary" href="#pricing" data-plan="yearly" data-i18n="p.subscribe">Подписаться</a>
+        </div>
+      </div>
+      <p class="fine" data-i18n="p.priceFine">Цены с НДС. Оплата картой, PayPal, Apple Pay, Google Pay и местными способами. Платежи обрабатывает Paddle, наш реселлер.</p>
+    </section>
+
+    <section class="block" id="faq" aria-labelledby="faq-title">
+      <div class="block-head">
+        <h2 id="faq-title" data-i18n="p.faqTitle">Вопросы</h2>
+      </div>
+      <div class="faq">
+        <details><summary data-i18n="p.q1">Работает ли с любым шахматным комплектом?</summary><p data-i18n="p.q1a">Лучше всего со стандартными турнирными фигурами. Необычные тематические фигуры могут распознаваться неверно; любое поле можно исправить до анализа.</p></details>
+        <details><summary data-i18n="p.q2">Можно ли пользоваться в онлайн-партиях против людей?</summary><p data-i18n="p.q2a">Нет. Подсказки движка в партиях против других людей нарушают правила честной игры шахматных сайтов и клубов. Используйте для тренировки: задачи, книги, игра с компьютером и разбор своих партий после их окончания.</p></details>
+        <details><summary data-i18n="p.q3">Мои фото загружаются куда-то?</summary><p data-i18n="p.q3a">Нет. Доска распознаётся и анализируется на вашем устройстве. Наш сервер хранит только вход и подписку.</p></details>
+        <details><summary data-i18n="p.q4">Что считается партией?</summary><p data-i18n="p.q4a">Партия начинается, когда вы открываете камеру или загружаете фото, и длится три часа. Демо-доска не считается.</p></details>
+        <details><summary data-i18n="p.q5">Как отменить подписку?</summary><p data-i18n="p.q5a">В любой момент по ссылке в письме-чеке от Paddle. Доступ сохраняется до конца оплаченного периода.</p></details>
+        <details><summary data-i18n="p.q6">Что мне нужно?</summary><p data-i18n="p.q6a">Современный телефон, планшет или компьютер с Chrome, Safari, Edge или Firefox. Камера не обязательна: можно загружать фото.</p></details>
+      </div>
+    </section>
+  </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-brand">Chess Move Scanner</p>
+      <nav class="footer-links" data-i18n-aria="p.legalLabel" aria-label="Правовая информация">
+        <a href="terms.html" data-i18n="p.terms">Условия</a>
+        <a href="privacy.html" data-i18n="p.privacy">Конфиденциальность</a>
+        <a href="refund.html" data-i18n="p.refunds">Возвраты</a>
+        <a href="THIRD_PARTY_NOTICES.md" data-i18n="p.credits">Благодарности</a>
+      </nav>
+      <nav class="footer-langs" data-i18n-aria="p.language" aria-label="Язык"><a href="./" hreflang="en" lang="en" data-lang="en">English</a>
+        <a href="bg/" hreflang="bg" lang="bg" data-lang="bg">Български</a>
+        <a href="de/" hreflang="de" lang="de" data-lang="de">Deutsch</a>
+        <a href="es/" hreflang="es" lang="es" data-lang="es">Español</a>
+        <a href="fr/" hreflang="fr" lang="fr" data-lang="fr">Français</a>
+        <a href="it/" hreflang="it" lang="it" data-lang="it">Italiano</a>
+        <a href="pt/" hreflang="pt" lang="pt" data-lang="pt">Português</a>
+        <a href="ru/" hreflang="ru" lang="ru" data-lang="ru" aria-current="page">Русский</a>
+        <a href="tr/" hreflang="tr" lang="tr" data-lang="tr">Türkçe</a>
+        <a href="hi/" hreflang="hi" lang="hi" data-lang="hi">हिन्दी</a>
+        <a href="zh/" hreflang="zh" lang="zh" data-lang="zh">中文</a></nav>
+    </div>
+  </footer>
+
+  <dialog class="sheet" id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="settings-title" data-i18n="p.settings">Настройки</h2>
+      <label class="field">
+        <span data-i18n="p.thinkTime">Время на обдумывание</span>
+        <select id="set-time">
+          <option value="1000" data-i18n="p.t1">1 секунда, быстро</option>
+          <option value="3000" selected data-i18n="p.t3">3 секунды, рекомендуется</option>
+          <option value="8000" data-i18n="p.t8">8 секунд, глубже</option>
+          <option value="inf" data-i18n="p.tinf">Пока не остановлю, точнее всего</option>
+        </select>
+      </label>
+      <label class="field">
+        <span data-i18n="p.linesLabel">Сколько вариантов показывать</span>
+        <select id="set-lines">
+          <option value="1" data-i18n="p.l1">Только лучший ход</option>
+          <option value="2" data-i18n="p.l2">Два варианта</option>
+          <option value="3" selected data-i18n="p.l3">Три варианта</option>
+        </select>
+      </label>
+      <label class="toggle"><input type="checkbox" id="set-grid" checked><span data-i18n="p.optGrid">Сетка на фото</span></label>
+      <label class="toggle"><input type="checkbox" id="set-sound" checked><span data-i18n="p.optSound">Звук при распознанном ходе</span></label>
+      <label class="toggle"><input type="checkbox" id="set-voice"><span data-i18n="p.optVoice">Произносить лучший ход вслух</span></label>
+      <p class="sheet-note" id="engine-info"></p>
+      <div class="sheet-actions"><button class="btn btn-primary" value="close" data-i18n="p.done">Готово</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet sheet-wide" id="editor-dialog" aria-labelledby="editor-title">
+    <form method="dialog" class="sheet-body editor">
+      <h2 id="editor-title" data-i18n="p.setPos">Задать позицию</h2>
+      <p class="sheet-note" data-i18n="p.editorNote">Выберите фигуру и коснитесь поля. Повторное касание той же фигурой убирает её. «Распознать с фото» читает все фигуры нейросетью; потом исправьте ошибки.</p>
+      <div class="editor-grid">
+        <div class="editor-board" id="editor-board"></div>
+        <div class="editor-side">
+          <div class="palette" id="palette" role="radiogroup" data-i18n-aria="p.paletteLabel" aria-label="Фигура для расстановки"></div>
+          <fieldset class="field">
+            <legend data-i18n="p.toMove">Ход</legend>
+            <div class="seg">
+              <label><input type="radio" name="ed-turn" value="w" checked><span data-i18n="p.white">Белые</span></label>
+              <label><input type="radio" name="ed-turn" value="b"><span data-i18n="p.black">Чёрные</span></label>
+            </div>
+          </fieldset>
+          <div class="editor-buttons">
+            <button type="button" class="btn btn-line" id="ed-start" data-i18n="p.startPos">Начальная позиция</button>
+            <button type="button" class="btn btn-line" id="ed-clear" data-i18n="p.clear">Очистить</button>
+            <button type="button" class="btn btn-line" id="ed-scan" data-i18n="p.scan">Распознать с фото</button>
+          </div>
+          <label class="field">
+            <span>FEN</span>
+            <input type="text" id="ed-fen" spellcheck="false" autocomplete="off">
+          </label>
+          <p class="editor-error" id="ed-error" role="alert"></p>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn btn-line" value="cancel" data-i18n="p.cancel">Отмена</button>
+        <button class="btn btn-primary" id="ed-apply" value="apply" data-i18n="p.usePos">Использовать позицию</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="gate-dialog" aria-labelledby="gate-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="gate-title"></h2>
+      <p class="sheet-note" id="gate-text"></p>
+      <button type="button" class="btn btn-primary btn-lg btn-google" id="gate-signin">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z" fill="#FBBC05"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6z" fill="#EA4335"/></svg>
+        <span data-i18n="a.signInGoogle">Продолжить с Google</span>
+      </button>
+      <div class="gate-plans" id="gate-plans">
+        <a class="btn btn-line btn-lg" href="#pricing" data-plan="monthly" data-i18n="a.monthly">2,49 € в месяц</a>
+        <a class="btn btn-primary btn-lg" href="#pricing" data-plan="yearly" data-i18n="a.yearly">12,99 € в год</a>
+      </div>
+      <div class="sheet-actions"><button class="btn btn-line" value="close" data-i18n="p.notNow">Не сейчас</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="account-dialog" aria-labelledby="account-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="account-title" data-i18n="a.account">Аккаунт</h2>
+      <dl class="acc">
+        <div><dt data-i18n="a.email">Почта</dt><dd id="acc-email"></dd></div>
+        <div><dt data-i18n="a.plan">Тариф</dt><dd><span id="acc-plan"></span> <span class="acc-renew" id="acc-renew"></span></dd></div>
+      </dl>
+      <div class="gate-plans" id="acc-plans" hidden>
+        <a class="btn btn-line" href="#pricing" data-plan="monthly" data-i18n="a.monthly">2,49 € в месяц</a>
+        <a class="btn btn-primary" href="#pricing" data-plan="yearly" data-i18n="a.yearly">12,99 € в год</a>
+      </div>
+      <p class="sheet-note" data-i18n="a.manage">Чтобы отменить или сменить тариф, воспользуйтесь ссылкой в письме-чеке от Paddle.</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-line" id="acc-signout" data-i18n="a.signOut">Выйти</button>
+        <button class="btn btn-primary" value="close" data-i18n="p.done">Готово</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script id="i18n" type="application/json">{"p.adjust":"Поправить углы","p.yourMove":"Ваш ход","a.camHttps":"Камера работает только по защищённому соединению (https://) или на localhost. Откройте сайт по такому адресу.","a.camDenied":"Доступ к камере запрещён. Разрешите его через значок замка рядом с адресом и попробуйте снова.","a.camNone":"Камера не найдена. Подключите камеру или попробуйте демо-доску.","a.camBusy":"Камерой пользуется другое приложение. Закройте его и попробуйте снова.","a.camFail":"Камера не запустилась ({e}).","a.camNoAccess":"Этот браузер не может использовать камеру. Можно выбрать фото из галереи.","a.camOrPhoto":"Можно также выбрать готовое фото.","a.cameraN":"Камера {n}","a.aimShoot":"Наведите камеру на всю доску и сделайте фото","a.badImage":"Не удалось открыть это изображение. Попробуйте JPG или PNG.","a.findingBoard":"Ищу доску…","a.noBoard":"Доска не найдена. Перетащите 4 точки на углы игрового поля и нажмите «Анализ».","a.reading":"Распознаю позицию…","a.notStart":"Это не начальная позиция, поэтому распознаны все фигуры.","a.notGame":"Фото не совпадает с партией, поэтому распознаны все фигуры.","a.readingPieces":"Распознаю фигуры…","a.readingPiecesPct":"Распознаю фигуры… {p}%","a.loadingNet":"Загружаю нейросеть…","a.loadingNetPct":"Загружаю нейросеть… {p}% (только в первый раз, около 35 МБ)","a.checkPos":"Проверьте распознанную позицию","a.checkFix":"Проверьте её и исправьте ошибки (выберите фигуру, коснитесь поля), затем нажмите «Использовать позицию».","a.unsurePieces.one":"Не уверен в {n} фигуре.","a.unsurePieces.other":"Не уверен в {n} фигурах.","a.netFailed":"Нейросеть не загрузилась. Проверьте интернет и попробуйте снова или расставьте позицию вручную.","a.recognised":"Позиция распознана","a.unsureSquares.one":"Позиция распознана. Не совсем уверен в {n} поле: если ход выглядит странно, проверьте через «Задать позицию».","a.unsureSquares.other":"Позиция распознана. Не совсем уверен в {n} полях: если ход выглядит странно, проверьте через «Задать позицию».","a.readScreen":"Позиция считана с экрана.","a.screenOff":"Позиция считана с экрана, но что-то не сходится{err}. Исправьте её и нажмите «Использовать позицию».","a.nothing":"Ничего не сыграно","a.nothingSame":"Ничего не сыграно, позиция та же","a.seen":"Распознано: {moves}","a.same":"Позиция не изменилась.","a.whichMove":"Не уверен, какой ход сделан. Выберите","a.analyze":"Анализ","a.promo":"Превращение: {piece}.","a.change":"Сменить","a.newGameToast":"Новая партия с начальной позиции. Сфотографируйте доску.","a.posSet":"Позиция задана. Сделайте фото после следующего хода.","a.undone":"Ход {san} отменён.","a.engineInfo":"Stockfish 19 (лёгкая сеть NNUE), {flavor}{threads}.","a.threads":", потоков: {n}","a.multi":"многопоточный","a.single":"однопоточный","a.engineFail":"Stockfish не загрузился","a.engineThinking":"Stockfish думает…","a.engineLoading":"Загружаю Stockfish…","a.engineServe":"Stockfish не загрузился. Откройте сайт через веб-сервер (см. README).","a.gameOver":"Партия окончена.","a.mateLose":"Мат. Соперник побеждает.","a.mateWin":"Мат. Вы победили.","a.stalemate":"Пат, ничья.","a.threefold":"Троекратное повторение, ничья.","a.material":"Недостаточно материала, ничья.","a.draw":"Ничья.","a.endTitle":"Конец партии","a.oppTurn":"Ход соперника","a.oppWait":"Дождитесь хода соперника и снова сфотографируйте доску.","a.ooShort":"короткая рокировка","a.oooShort":"длинная рокировка","a.wdl":"Победа {w}%, ничья {d}%, поражение {l}%","a.eraser":"Ластик: убрать фигуру","a.badFen":"Неверный FEN: {e}","a.sideInCheck":"Сторона, которая не ходит, не может быть под шахом.","a.oneKing":"У каждой стороны должен быть ровно один король.","a.pawnRank":"Пешки не могут стоять на первой или последней горизонтали.","a.impossible":"Невозможная позиция: {e}","a.shootFirst":"Сначала сфотографируйте доску, потом распознайте.","a.seeN":"Найдено фигур: {n}. Поставьте их на кружки: белый кружок означает белую фигуру, чёрный — чёрную.","a.seeNone":"На фото не найдено фигур.","a.dragCorners":"Перетащите 4 точки на углы игрового поля","a.recorded":"Ход записан. Сделайте новое фото, когда соперник ответит.","a.pgnCopied":"PGN скопирован.","a.copyFail":"Не удалось скопировать: браузер заблокировал буфер обмена.","a.boardLabel":"Шахматная доска","a.mateSym":"М","a.files":"а,бэ,цэ,дэ,е,эф,же,аш","a.n.k":"король","a.n.q":"ферзь","a.n.r":"ладья","a.n.b":"слон","a.n.n":"конь","a.n.p":"пешка","a.w.k":"Белый король","a.w.q":"Белый ферзь","a.w.r":"Белая ладья","a.w.b":"Белый слон","a.w.n":"Белый конь","a.w.p":"Белая пешка","a.b.k":"Чёрный король","a.b.q":"Чёрный ферзь","a.b.r":"Чёрная ладья","a.b.b":"Чёрный слон","a.b.n":"Чёрный конь","a.b.p":"Чёрная пешка","a.x.w.q":"белого ферзя","a.x.w.r":"белую ладью","a.x.w.b":"белого слона","a.x.w.n":"белого коня","a.x.w.p":"белую пешку","a.x.b.q":"чёрного ферзя","a.x.b.r":"чёрную ладью","a.x.b.b":"чёрного слона","a.x.b.n":"чёрного коня","a.x.b.p":"чёрную пешку","a.mv":"{piece} с {from} на {to}","a.takes":", берёт {victim}","a.ep":" (на проходе)","a.becomes":" и превращается: {piece}","a.oo.w":"Белые делают короткую рокировку","a.oo.b":"Чёрные делают короткую рокировку","a.ooo.w":"Белые делают длинную рокировку","a.ooo.b":"Чёрные делают длинную рокировку","a.mate":", мат","a.check":", шах","a.say.oo":"Короткая рокировка","a.say.ooo":"Длинная рокировка","a.say.to":"{piece} на {sq}","a.say.takes":"{piece} берёт на {sq}","a.say.promo":", превращение: {piece}","a.say.mate":", мат","a.say.check":", шах","a.signIn":"Войти","a.signInGoogle":"Продолжить с Google","a.account":"Аккаунт","a.signOut":"Выйти","a.signedOut":"Вы вышли.","a.email":"Почта","a.plan":"Тариф","a.planFree":"Бесплатный (осталось бесплатных партий: {n})","a.planMonthly":"Помесячный","a.planYearly":"Годовой","a.renews":"продлится {date}","a.endsOn":"закончится {date}","a.manage":"Чтобы отменить или сменить тариф, воспользуйтесь ссылкой в письме-чеке от Paddle.","a.monthly":"2,49 € в месяц","a.yearly":"12,99 € в год","a.gateSignTitle":"Войдите, чтобы начать партию","a.gateSignText":"Первая партия с камерой или фото бесплатна. Войдите через Google, чтобы её можно было учесть.","a.gateSubTitle":"Бесплатная партия использована","a.gateSubText":"Продолжайте с подпиской: 2,49 € в месяц или 12,99 € в год. Демо-доска остаётся бесплатной.","a.gateErr":"Не удалось проверить подписку. Проверьте интернет и попробуйте снова.","a.freeStarted":"Бесплатная партия началась. Она длится три часа.","a.soon":"Подписки скоро откроются. До тех пор все партии бесплатны.","a.thanks":"Спасибо. Подписка активна; она может появиться через минуту.","a.unsurePieces.few":"Не уверен в {n} фигурах.","a.unsurePieces.many":"Не уверен в {n} фигурах.","a.unsureSquares.few":"Позиция распознана. Не совсем уверен в {n} полях: если ход выглядит странно, проверьте через «Задать позицию».","a.unsureSquares.many":"Позиция распознана. Не совсем уверен в {n} полях: если ход выглядит странно, проверьте через «Задать позицию»."}</script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

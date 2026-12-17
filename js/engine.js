@@ -25,11 +25,11 @@ export class Engine {
   async init() {
     const threaded = self.crossOriginIsolated && typeof SharedArrayBuffer !== 'undefined';
     const file = threaded ? 'stockfish-19-lite.js' : 'stockfish-19-lite-single.js';
-    this.flavor = threaded ? 'многонишков' : 'еднонишков';
+    this.threaded = threaded;
     this.threads = threaded ? Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 2) - 1)) : 1;
     this.worker = new Worker(new URL(file, BASE));
     this.worker.onmessage = (e) => this.handle(String(e.data));
-    this.worker.onerror = (e) => this.emit({ type: 'error', message: e.message || 'Двигателят не се зареди' });
+    this.worker.onerror = (e) => this.emit({ type: 'error', message: e.message || 'engine failed to load' });
     await this.waitFor('uciok', 'uci', 30000);
     this.send(`setoption name Threads value ${this.threads}`);
     this.send('setoption name Hash value 64');
@@ -44,7 +44,7 @@ export class Engine {
 
   waitFor(token, cmd, timeout) {
     return new Promise((resolve, reject) => {
-      const t = setTimeout(() => { this.waiter = null; reject(new Error('Двигателят не отговаря')); }, timeout);
+      const t = setTimeout(() => { this.waiter = null; reject(new Error('engine timeout')); }, timeout);
       this.waiter = { token, resolve: () => { clearTimeout(t); this.waiter = null; resolve(); } };
       this.send(cmd);
     });

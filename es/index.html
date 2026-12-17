@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <meta name="theme-color" content="#ffffff">
+  <title data-i18n="p.title">Chess Move Scanner: escanea el tablero de ajedrez y ve la mejor jugada</title>
+  <meta name="description" data-i18n-content="p.description" content="Fotografía un tablero de ajedrez, una pantalla o una captura y ve la mejor jugada. Reconoce piezas de madera y partidas empezadas. Stockfish 19 calcula en tu móvil y las fotos no salen de él.">
+  <link rel="canonical" href="https://vladimirtsvetanov.github.io/chess-solver/es/">
+  <link rel="alternate" hreflang="en" href="https://vladimirtsvetanov.github.io/chess-solver/">
+  <link rel="alternate" hreflang="bg" href="https://vladimirtsvetanov.github.io/chess-solver/bg/">
+  <link rel="alternate" hreflang="de" href="https://vladimirtsvetanov.github.io/chess-solver/de/">
+  <link rel="alternate" hreflang="es" href="https://vladimirtsvetanov.github.io/chess-solver/es/">
+  <link rel="alternate" hreflang="fr" href="https://vladimirtsvetanov.github.io/chess-solver/fr/">
+  <link rel="alternate" hreflang="it" href="https://vladimirtsvetanov.github.io/chess-solver/it/">
+  <link rel="alternate" hreflang="pt" href="https://vladimirtsvetanov.github.io/chess-solver/pt/">
+  <link rel="alternate" hreflang="ru" href="https://vladimirtsvetanov.github.io/chess-solver/ru/">
+  <link rel="alternate" hreflang="tr" href="https://vladimirtsvetanov.github.io/chess-solver/tr/">
+  <link rel="alternate" hreflang="hi" href="https://vladimirtsvetanov.github.io/chess-solver/hi/">
+  <link rel="alternate" hreflang="zh" href="https://vladimirtsvetanov.github.io/chess-solver/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://vladimirtsvetanov.github.io/chess-solver/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Chess Move Scanner">
+  <meta property="og:title" content="Chess Move Scanner: escanea el tablero de ajedrez y ve la mejor jugada">
+  <meta property="og:description" content="Fotografía un tablero de ajedrez, una pantalla o una captura y ve la mejor jugada. Reconoce piezas de madera y partidas empezadas. Stockfish 19 calcula en tu móvil y las fotos no salen de él.">
+  <meta property="og:url" content="https://vladimirtsvetanov.github.io/chess-solver/es/">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:image" content="https://vladimirtsvetanov.github.io/chess-solver/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Chess Move Scanner","url":"https://vladimirtsvetanov.github.io/chess-solver/es/","inLanguage":"es","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","description":"Fotografía un tablero de ajedrez, una pantalla o una captura y ve la mejor jugada. Reconoce piezas de madera y partidas empezadas. Stockfish 19 calcula en tu móvil y las fotos no salen de él.","offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","name":"Gratis"},{"@type":"Offer","price":"2.49","priceCurrency":"EUR","name":"Mensual"},{"@type":"Offer","price":"12.99","priceCurrency":"EUR","name":"Anual"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Funciona con cualquier juego de ajedrez?","acceptedAnswer":{"@type":"Answer","text":"Funciona mejor con piezas de torneo estándar. Las piezas temáticas poco comunes pueden confundirse; puedes corregir cualquier casilla antes del análisis."}},{"@type":"Question","name":"¿Puedo usarlo en partidas online contra personas?","acceptedAnswer":{"@type":"Answer","text":"No. La ayuda de un motor en partidas contra otras personas va contra las normas de juego limpio de las webs de ajedrez y de los clubes. Úsalo para entrenar: problemas, libros, partidas contra el ordenador y el análisis de tus propias partidas al terminar."}},{"@type":"Question","name":"¿Se suben mis fotos?","acceptedAnswer":{"@type":"Answer","text":"No. El tablero se reconoce y se analiza en tu dispositivo. Nuestro servidor solo guarda tu inicio de sesión y tu suscripción."}},{"@type":"Question","name":"¿Qué cuenta como partida?","acceptedAnswer":{"@type":"Answer","text":"Una partida empieza al abrir la cámara o subir una foto y dura tres horas. El tablero de demostración no cuenta."}},{"@type":"Question","name":"¿Cómo cancelo?","acceptedAnswer":{"@type":"Answer","text":"Cuando quieras, con el enlace del correo de recibo de Paddle. Mantienes el acceso hasta el final del periodo pagado."}},{"@type":"Question","name":"¿Qué necesito?","acceptedAnswer":{"@type":"Answer","text":"Un móvil, tableta u ordenador reciente con Chrome, Safari, Edge o Firefox. La cámara es opcional: también puedes subir fotos."}}]}</script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Move Scanner">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preload" href="vendor/fonts/golos-text-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // turn on cross-origin isolation (threads) where the server can't send the headers
+    if (!window.crossOriginIsolated && window.isSecureContext && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('coi-sw.js').then((reg) => {
+        if (navigator.serviceWorker.controller || sessionStorage.getItem('coi-reload')) return;
+        sessionStorage.setItem('coi-reload', '1');
+        const go = () => location.reload();
+        if (reg.active) go(); else navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
+      }).catch(() => {});
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#app" aria-label="Chess Move Scanner">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 10V5a2 2 0 0 1 2-2h5M22 3h5a2 2 0 0 1 2 2v5M29 22v5a2 2 0 0 1-2 2h-5M10 29H5a2 2 0 0 1-2-2v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M11.5 23.5h10l-.9-3.3c2-1.3 3-3.6 2.6-6-.5-3.2-3.4-5.4-6.6-5.2l-3 1.9-.2 1.9-1.8 2.2 1.1 1.4 2.3-.8 1 .8-1.6 3.7z" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">Chess Move Scanner</span>
+    </a>
+    <nav class="topnav" data-i18n-aria="p.navLabel" aria-label="Secciones">
+      <a href="#features" data-i18n="p.navFeatures">Funciones</a>
+      <a href="#pricing" data-i18n="p.navPricing">Precios</a>
+      <a href="#faq" data-i18n="p.navFaq">Preguntas</a>
+    </nav>
+    <div class="side-switch" role="radiogroup" data-i18n-aria="p.sideLabel" aria-label="¿Con qué color juegas?">
+      <button type="button" role="radio" data-color="w" aria-checked="true">
+        <img src="assets/pieces/wK.svg" alt="" width="20" height="20"><span data-i18n="p.white">Blancas</span>
+      </button>
+      <button type="button" role="radio" data-color="b" aria-checked="false">
+        <img src="assets/pieces/bK.svg" alt="" width="20" height="20"><span data-i18n="p.black">Negras</span>
+      </button>
+    </div>
+    <label class="lang-pick">
+      <span class="visually-hidden" data-i18n="p.language">Idioma</span>
+      <span class="lang-code" aria-hidden="true">ES</span>
+      <select id="lang-select"><option value="en">EN · English</option><option value="bg">BG · Български</option><option value="de">DE · Deutsch</option><option value="es" selected>ES · Español</option><option value="fr">FR · Français</option><option value="it">IT · Italiano</option><option value="pt">PT · Português</option><option value="ru">RU · Русский</option><option value="tr">TR · Türkçe</option><option value="hi">HI · हिन्दी</option><option value="zh">ZH · 中文</option></select>
+    </label>
+    <button type="button" class="btn btn-line btn-account" id="btn-account" hidden><span>Sign in</span></button>
+    <button type="button" class="icon-btn" id="btn-settings" data-i18n-aria="p.settings" data-i18n-title="p.settings" aria-label="Ajustes" title="Ajustes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+  </header>
+
+  <main>
+  <div class="app-band" id="app">
+  <div class="layout">
+    <section class="stage-col" data-i18n-aria="p.cameraLabel" aria-label="Cámara">
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted autoplay></video>
+        <canvas id="photo" hidden></canvas>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="stage-status" id="stage-status" hidden>
+          <span class="status-dot"></span><span id="status-text"></span>
+        </div>
+
+        <div class="welcome" id="welcome">
+          <div class="welcome-inner">
+            <h1 data-i18n="p.h1">Fotografía el tablero de ajedrez y ve la mejor jugada</h1>
+            <p data-i18n="p.lede">Funciona con piezas de madera, pantallas y partidas ya empezadas. Stockfish 19 calcula en tu móvil y tus fotos nunca salen de él.</p>
+            <div class="welcome-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-camera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                <span data-i18n="p.openCamera">Abrir la cámara</span>
+              </button>
+              <label class="btn btn-line btn-lg file-btn">
+                <input type="file" accept="image/*" id="file-input-welcome" class="visually-hidden">
+                <span data-i18n="p.choosePhoto">Elegir una foto</span>
+              </label>
+            </div>
+            <button type="button" class="link-btn" id="btn-demo" data-i18n="p.tryDemo">Probar primero con un tablero de demostración</button>
+            <p class="welcome-error" id="camera-error" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-tools" id="stage-tools" hidden>
+        <button type="button" class="btn btn-primary btn-shoot" id="btn-shoot">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5.5" fill="currentColor"/></svg>
+          <span data-i18n="p.shoot">Hacer foto</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-shoot" id="btn-retake" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span data-i18n="p.retake">Nueva foto</span>
+        </button>
+        <label class="btn btn-line file-btn" data-i18n-title="p.galleryTitle" title="Elegir una foto de la galería">
+          <input type="file" accept="image/*" id="file-input" class="visually-hidden">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span data-i18n="p.gallery">Galería</span>
+        </label>
+        <button type="button" class="btn btn-line" id="btn-corners" aria-pressed="false" data-i18n-title="p.adjustTitle" title="Mover las esquinas a mano" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 1-1 11-11-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6" cy="6" r="2" fill="currentColor"/><circle cx="18" cy="7" r="2" fill="currentColor"/><circle cx="17" cy="18" r="2" fill="currentColor"/><circle cx="6" cy="17" r="2" fill="currentColor"/></svg>
+          <span data-i18n="p.adjust">Ajustar esquinas</span>
+        </button>
+        <label class="select-wrap" data-i18n-title="p.cameraLabel" title="Cámara">
+          <span class="visually-hidden" data-i18n="p.cameraLabel">Cámara</span>
+          <select id="camera-select" hidden></select>
+        </label>
+        <button type="button" class="btn btn-line" id="btn-stop" data-i18n-title="p.stopTitle" title="Apagar la cámara">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+          <span data-i18n="p.stop">Parar</span>
+        </button>
+      </div>
+
+      <ol class="setup-steps" id="setup-steps" data-i18n-aria="p.stepsLabel" aria-label="Cómo se usa">
+        <li data-step="camera"><span class="step-mark"></span><div><strong data-i18n="p.step1">Cámara</strong><span data-i18n="p.step1t">Abre la cámara o elige una foto de la galería.</span></div></li>
+        <li data-step="photo"><span class="step-mark"></span><div><strong data-i18n="p.step2">Primera foto</strong><span data-i18n="p.step2t">Fotografía el tablero entero: la posición inicial o una partida ya empezada.</span></div></li>
+        <li data-step="move"><span class="step-mark"></span><div><strong data-i18n="p.step3">Después de cada jugada</strong><span data-i18n="p.step3t">Cuando tu rival responda, haz otra foto. Se reconocen las dos jugadas.</span></div></li>
+      </ol>
+    </section>
+
+    <aside class="rail" data-i18n-aria="p.analysisLabel" aria-label="Análisis">
+      <section class="choices" id="choices" hidden aria-live="polite">
+        <h2 data-i18n="p.whichTitle">¿Qué jugada se hizo?</h2>
+        <p data-i18n="p.whichText">La foto encaja con más de una jugada. La flecha en la foto muestra la marcada. Elige la correcta o juégala en el tablero de abajo.</p>
+        <div class="choice-list" id="choice-list"></div>
+        <button type="button" class="link-btn" id="btn-recognize" data-i18n="p.noneOfThese">Ninguna: leer todas las piezas de la foto</button>
+      </section>
+
+      <section class="move-card" id="move-card" aria-live="polite">
+        <div class="mc-head">
+          <span class="mc-title" id="mc-title" data-i18n="p.yourMove">Tu jugada</span>
+          <span class="mc-engine" id="mc-engine" data-i18n="a.engineLoading">Cargando Stockfish…</span>
+        </div>
+        <div class="mc-move" id="mc-move">
+          <span class="mc-placeholder">—</span>
+        </div>
+        <div class="mc-facts">
+          <div><span class="fact-label" data-i18n="p.eval">Evaluación</span><span class="fact-value" id="mc-eval">—</span></div>
+          <div><span class="fact-label" data-i18n="p.depth">Profundidad</span><span class="fact-value" id="mc-depth">—</span></div>
+          <div><span class="fact-label" data-i18n="p.wdl">Victoria / tablas / derrota</span><span class="fact-value" id="mc-wdl">—</span></div>
+        </div>
+        <ol class="mc-lines" id="mc-lines"></ol>
+        <button type="button" class="btn btn-ink" id="btn-played" data-i18n="p.played" hidden>He jugado esta jugada</button>
+      </section>
+
+      <section class="twin" data-i18n-aria="p.twinLabel" aria-label="Posición reconocida">
+        <div class="evalbar" id="evalbar" aria-hidden="true"><div class="evalbar-fill" id="evalbar-fill"></div></div>
+        <div class="twin-board" id="twin-board"></div>
+      </section>
+
+      <div class="game-actions">
+        <button type="button" class="btn btn-line" id="btn-new" data-i18n="p.newGame">Nueva partida</button>
+        <button type="button" class="btn btn-line" id="btn-edit" data-i18n="p.setPos">Colocar posición</button>
+        <button type="button" class="btn btn-line" id="btn-undo" data-i18n="p.undo">Deshacer</button>
+      </div>
+
+      <section class="scoresheet" data-i18n-aria="p.movesLabel" aria-label="Jugadas">
+        <div class="scoresheet-head">
+          <h2 data-i18n="p.game">Partida</h2>
+          <button type="button" class="link-btn" id="btn-copy-pgn" data-i18n="p.copyPgn">Copiar PGN</button>
+        </div>
+        <ol class="moves" id="moves"></ol>
+        <p class="moves-empty" id="moves-empty" data-i18n="p.movesEmpty">Las jugadas aparecerán aquí cuando empieces a jugar.</p>
+      </section>
+    </aside>
+  </div>
+  </div>
+
+  <div class="landing">
+    <section class="block" id="features" aria-labelledby="features-title">
+      <div class="block-head">
+        <h2 id="features-title" data-i18n="p.featTitle">Un escáner de ajedrez para tableros reales</h2>
+        <p data-i18n="p.featLede">Apunta el móvil a una partida en la mesa, en un libro o en una pantalla. Reconoce las piezas, anota las jugadas y te dice la más fuerte.</p>
+      </div>
+      <dl class="features">
+        <div><dt data-i18n="p.f1">Piezas de madera y plástico</dt><dd data-i18n="p.f1t">Una red neuronal entrenada con fotos de juegos reales distingue un caballo de un alfil con luz de interior y en ángulo.</dd></div>
+        <div><dt data-i18n="p.f2">Pantallas y capturas</dt><dd data-i18n="p.f2t">Fotografía un monitor o sube una captura de un tablero digital. Una segunda red lee piezas 2D en los estilos más comunes.</dd></div>
+        <div><dt data-i18n="p.f3">Partidas ya empezadas</dt><dd data-i18n="p.f3t">Empieza desde cualquier posición. La primera foto lee todas las piezas; después cada foto nueva se compara con la jugada realizada.</dd></div>
+        <div><dt data-i18n="p.f4">Stockfish 19 en tu dispositivo</dt><dd data-i18n="p.f4t">El motor de código abierto más fuerte funciona en el navegador y usa todos los núcleos de tu móvil o portátil.</dd></div>
+        <div><dt data-i18n="p.f5">Tus fotos se quedan contigo</dt><dd data-i18n="p.f5t">El reconocimiento y el análisis se hacen en tu dispositivo. Las fotos nunca se suben.</dd></div>
+        <div><dt data-i18n="p.f6">Jugadas en palabras</dt><dd data-i18n="p.f6t">Si una foto encaja con varias jugadas, las ves escritas y dibujadas en la foto, y eliges la correcta.</dd></div>
+        <div><dt data-i18n="p.f7">Planilla y PGN</dt><dd data-i18n="p.f7t">Cada jugada reconocida se anota. Copia la partida en PGN para Lichess, ChessBase o cualquier base de datos.</dd></div>
+        <div><dt data-i18n="p.f8">En tu pantalla de inicio</dt><dd data-i18n="p.f8t">Añádelo a la pantalla de inicio en iPhone o Android y ábrelo como una app. Sin tienda ni instalación.</dd></div>
+      </dl>
+    </section>
+
+    <section class="block" id="how" aria-labelledby="how-title">
+      <div class="block-head">
+        <h2 id="how-title" data-i18n="p.howTitle">Cómo funciona</h2>
+      </div>
+      <ol class="how">
+        <li><h3 data-i18n="p.how1">Elige tu color</h3><p data-i18n="p.how1t">Elige blancas o negras arriba. Solo se calculan tus jugadas.</p></li>
+        <li><h3 data-i18n="p.how2">Fotografía el tablero</h3><p data-i18n="p.how2t">Sujeta el móvil de modo que las 64 casillas entren en la imagen. El tablero y las piezas se detectan solos.</p></li>
+        <li><h3 data-i18n="p.how3">Juega la flecha</h3><p data-i18n="p.how3t">La mejor jugada se dibuja sobre tu foto. Cuando tu rival responda, haz la siguiente foto.</p></li>
+      </ol>
+    </section>
+
+    <section class="block" id="pricing" aria-labelledby="pricing-title">
+      <div class="block-head">
+        <h2 id="pricing-title" data-i18n="p.priceTitle">Precios</h2>
+        <p data-i18n="p.priceLede">Una partida gratis para ver si funciona con tu juego. Después, una suscripción por el precio de un café.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3 data-i18n="p.planFreeName">Gratis</h3>
+          <p class="plan-price"><span data-i18n="p.planFreePrice">0 €</span></p>
+          <p class="plan-text" data-i18n="p.planFreeText">Una partida completa con la cámara o con fotos. El tablero de demostración es siempre gratis.</p>
+          <a class="btn btn-line" href="#app" data-i18n="p.planFreeCta">Empezar una partida gratis</a>
+        </div>
+        <div class="plan">
+          <h3 data-i18n="p.planMonthName">Mensual</h3>
+          <p class="plan-price"><span data-i18n="p.planMonthPrice">2,49 €</span> <small data-i18n="p.perMonth">al mes</small></p>
+          <p class="plan-text" data-i18n="p.planMonthText">Partidas ilimitadas. Cancela cuando quieras.</p>
+          <a class="btn btn-line" href="#pricing" data-plan="monthly" data-i18n="p.subscribe">Suscribirse</a>
+        </div>
+        <div class="plan plan-main">
+          <h3 data-i18n="p.planYearName">Anual</h3>
+          <p class="plan-price"><span data-i18n="p.planYearPrice">12,99 €</span> <small data-i18n="p.perYear">al año</small></p>
+          <p class="plan-text" data-i18n="p.planYearText">Partidas ilimitadas. Menos de la mitad que pagando cada mes.</p>
+          <a class="btn btn-primary" href="#pricing" data-plan="yearly" data-i18n="p.subscribe">Suscribirse</a>
+        </div>
+      </div>
+      <p class="fine" data-i18n="p.priceFine">Precios con IVA. Paga con tarjeta, PayPal, Apple Pay, Google Pay y métodos locales. Los pagos los gestiona Paddle, nuestro revendedor.</p>
+    </section>
+
+    <section class="block" id="faq" aria-labelledby="faq-title">
+      <div class="block-head">
+        <h2 id="faq-title" data-i18n="p.faqTitle">Preguntas</h2>
+      </div>
+      <div class="faq">
+        <details><summary data-i18n="p.q1">¿Funciona con cualquier juego de ajedrez?</summary><p data-i18n="p.q1a">Funciona mejor con piezas de torneo estándar. Las piezas temáticas poco comunes pueden confundirse; puedes corregir cualquier casilla antes del análisis.</p></details>
+        <details><summary data-i18n="p.q2">¿Puedo usarlo en partidas online contra personas?</summary><p data-i18n="p.q2a">No. La ayuda de un motor en partidas contra otras personas va contra las normas de juego limpio de las webs de ajedrez y de los clubes. Úsalo para entrenar: problemas, libros, partidas contra el ordenador y el análisis de tus propias partidas al terminar.</p></details>
+        <details><summary data-i18n="p.q3">¿Se suben mis fotos?</summary><p data-i18n="p.q3a">No. El tablero se reconoce y se analiza en tu dispositivo. Nuestro servidor solo guarda tu inicio de sesión y tu suscripción.</p></details>
+        <details><summary data-i18n="p.q4">¿Qué cuenta como partida?</summary><p data-i18n="p.q4a">Una partida empieza al abrir la cámara o subir una foto y dura tres horas. El tablero de demostración no cuenta.</p></details>
+        <details><summary data-i18n="p.q5">¿Cómo cancelo?</summary><p data-i18n="p.q5a">Cuando quieras, con el enlace del correo de recibo de Paddle. Mantienes el acceso hasta el final del periodo pagado.</p></details>
+        <details><summary data-i18n="p.q6">¿Qué necesito?</summary><p data-i18n="p.q6a">Un móvil, tableta u ordenador reciente con Chrome, Safari, Edge o Firefox. La cámara es opcional: también puedes subir fotos.</p></details>
+      </div>
+    </section>
+  </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-brand">Chess Move Scanner</p>
+      <nav class="footer-links" data-i18n-aria="p.legalLabel" aria-label="Información legal">
+        <a href="terms.html" data-i18n="p.terms">Términos</a>
+        <a href="privacy.html" data-i18n="p.privacy">Privacidad</a>
+        <a href="refund.html" data-i18n="p.refunds">Reembolsos</a>
+        <a href="THIRD_PARTY_NOTICES.md" data-i18n="p.credits">Créditos</a>
+      </nav>
+      <nav class="footer-langs" data-i18n-aria="p.language" aria-label="Idioma"><a href="./" hreflang="en" lang="en" data-lang="en">English</a>
+        <a href="bg/" hreflang="bg" lang="bg" data-lang="bg">Български</a>
+        <a href="de/" hreflang="de" lang="de" data-lang="de">Deutsch</a>
+        <a href="es/" hreflang="es" lang="es" data-lang="es" aria-current="page">Español</a>
+        <a href="fr/" hreflang="fr" lang="fr" data-lang="fr">Français</a>
+        <a href="it/" hreflang="it" lang="it" data-lang="it">Italiano</a>
+        <a href="pt/" hreflang="pt" lang="pt" data-lang="pt">Português</a>
+        <a href="ru/" hreflang="ru" lang="ru" data-lang="ru">Русский</a>
+        <a href="tr/" hreflang="tr" lang="tr" data-lang="tr">Türkçe</a>
+        <a href="hi/" hreflang="hi" lang="hi" data-lang="hi">हिन्दी</a>
+        <a href="zh/" hreflang="zh" lang="zh" data-lang="zh">中文</a></nav>
+    </div>
+  </footer>
+
+  <dialog class="sheet" id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="settings-title" data-i18n="p.settings">Ajustes</h2>
+      <label class="field">
+        <span data-i18n="p.thinkTime">Tiempo de cálculo</span>
+        <select id="set-time">
+          <option value="1000" data-i18n="p.t1">1 segundo, rápido</option>
+          <option value="3000" selected data-i18n="p.t3">3 segundos, recomendado</option>
+          <option value="8000" data-i18n="p.t8">8 segundos, más profundo</option>
+          <option value="inf" data-i18n="p.tinf">Hasta que lo pare, lo más preciso</option>
+        </select>
+      </label>
+      <label class="field">
+        <span data-i18n="p.linesLabel">Variantes a mostrar</span>
+        <select id="set-lines">
+          <option value="1" data-i18n="p.l1">Solo la mejor jugada</option>
+          <option value="2" data-i18n="p.l2">Dos variantes</option>
+          <option value="3" selected data-i18n="p.l3">Tres variantes</option>
+        </select>
+      </label>
+      <label class="toggle"><input type="checkbox" id="set-grid" checked><span data-i18n="p.optGrid">Cuadrícula sobre la foto</span></label>
+      <label class="toggle"><input type="checkbox" id="set-sound" checked><span data-i18n="p.optSound">Sonido al reconocer una jugada</span></label>
+      <label class="toggle"><input type="checkbox" id="set-voice"><span data-i18n="p.optVoice">Decir la mejor jugada en voz alta</span></label>
+      <p class="sheet-note" id="engine-info"></p>
+      <div class="sheet-actions"><button class="btn btn-primary" value="close" data-i18n="p.done">Hecho</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet sheet-wide" id="editor-dialog" aria-labelledby="editor-title">
+    <form method="dialog" class="sheet-body editor">
+      <h2 id="editor-title" data-i18n="p.setPos">Colocar posición</h2>
+      <p class="sheet-note" data-i18n="p.editorNote">Elige una pieza y toca una casilla. Toca de nuevo con la misma pieza para quitarla. «Leer de la foto» reconoce todas las piezas con la red neuronal; luego corrige los errores.</p>
+      <div class="editor-grid">
+        <div class="editor-board" id="editor-board"></div>
+        <div class="editor-side">
+          <div class="palette" id="palette" role="radiogroup" data-i18n-aria="p.paletteLabel" aria-label="Pieza a colocar"></div>
+          <fieldset class="field">
+            <legend data-i18n="p.toMove">Juegan</legend>
+            <div class="seg">
+              <label><input type="radio" name="ed-turn" value="w" checked><span data-i18n="p.white">Blancas</span></label>
+              <label><input type="radio" name="ed-turn" value="b"><span data-i18n="p.black">Negras</span></label>
+            </div>
+          </fieldset>
+          <div class="editor-buttons">
+            <button type="button" class="btn btn-line" id="ed-start" data-i18n="p.startPos">Posición inicial</button>
+            <button type="button" class="btn btn-line" id="ed-clear" data-i18n="p.clear">Vaciar</button>
+            <button type="button" class="btn btn-line" id="ed-scan" data-i18n="p.scan">Leer de la foto</button>
+          </div>
+          <label class="field">
+            <span>FEN</span>
+            <input type="text" id="ed-fen" spellcheck="false" autocomplete="off">
+          </label>
+          <p class="editor-error" id="ed-error" role="alert"></p>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn btn-line" value="cancel" data-i18n="p.cancel">Cancelar</button>
+        <button class="btn btn-primary" id="ed-apply" value="apply" data-i18n="p.usePos">Usar posición</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="gate-dialog" aria-labelledby="gate-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="gate-title"></h2>
+      <p class="sheet-note" id="gate-text"></p>
+      <button type="button" class="btn btn-primary btn-lg btn-google" id="gate-signin">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z" fill="#FBBC05"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6z" fill="#EA4335"/></svg>
+        <span data-i18n="a.signInGoogle">Continuar con Google</span>
+      </button>
+      <div class="gate-plans" id="gate-plans">
+        <a class="btn btn-line btn-lg" href="#pricing" data-plan="monthly" data-i18n="a.monthly">2,49 € al mes</a>
+        <a class="btn btn-primary btn-lg" href="#pricing" data-plan="yearly" data-i18n="a.yearly">12,99 € al año</a>
+      </div>
+      <div class="sheet-actions"><button class="btn btn-line" value="close" data-i18n="p.notNow">Ahora no</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="account-dialog" aria-labelledby="account-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="account-title" data-i18n="a.account">Cuenta</h2>
+      <dl class="acc">
+        <div><dt data-i18n="a.email">Correo</dt><dd id="acc-email"></dd></div>
+        <div><dt data-i18n="a.plan">Plan</dt><dd><span id="acc-plan"></span> <span class="acc-renew" id="acc-renew"></span></dd></div>
+      </dl>
+      <div class="gate-plans" id="acc-plans" hidden>
+        <a class="btn btn-line" href="#pricing" data-plan="monthly" data-i18n="a.monthly">2,49 € al mes</a>
+        <a class="btn btn-primary" href="#pricing" data-plan="yearly" data-i18n="a.yearly">12,99 € al año</a>
+      </div>
+      <p class="sheet-note" data-i18n="a.manage">Para cancelar o cambiar de plan, usa el enlace del correo de recibo de Paddle.</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-line" id="acc-signout" data-i18n="a.signOut">Cerrar sesión</button>
+        <button class="btn btn-primary" value="close" data-i18n="p.done">Hecho</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script id="i18n" type="application/json">{"p.adjust":"Ajustar esquinas","p.yourMove":"Tu jugada","a.camHttps":"La cámara solo funciona con una conexión segura (https://) o en localhost. Abre el sitio desde una dirección así.","a.camDenied":"Se bloqueó el acceso a la cámara. Permítelo desde el icono del candado junto a la dirección y vuelve a intentarlo.","a.camNone":"No se encontró ninguna cámara. Conecta una o prueba el tablero de demostración.","a.camBusy":"Otra app está usando la cámara. Ciérrala y vuelve a intentarlo.","a.camFail":"La cámara no se inició ({e}).","a.camNoAccess":"Este navegador no puede usar la cámara. Puedes elegir una foto de la galería.","a.camOrPhoto":"También puedes elegir una foto guardada.","a.cameraN":"Cámara {n}","a.aimShoot":"Apunta la cámara al tablero entero y haz una foto","a.badImage":"No se pudo abrir esta imagen. Prueba con JPG o PNG.","a.findingBoard":"Buscando el tablero…","a.noBoard":"No se encontró el tablero. Arrastra los 4 puntos a las esquinas de la zona de juego y pulsa «Analizar».","a.reading":"Leyendo la posición…","a.notStart":"No es la posición inicial, así que se leyeron todas las piezas.","a.notGame":"La foto no coincide con la partida, así que se leyeron todas las piezas.","a.readingPieces":"Leyendo las piezas…","a.readingPiecesPct":"Leyendo las piezas… {p}%","a.loadingNet":"Cargando la red neuronal…","a.loadingNetPct":"Cargando la red neuronal… {p}% (solo la primera vez, unos 35 MB)","a.checkPos":"Revisa la posición reconocida","a.checkFix":"Revísala y corrige los errores (elige una pieza, toca una casilla) y pulsa «Usar posición».","a.unsurePieces.one":"Dudas en {n} pieza.","a.unsurePieces.other":"Dudas en {n} piezas.","a.netFailed":"La red neuronal no se cargó. Revisa la conexión y vuelve a intentarlo, o coloca la posición a mano.","a.recognised":"Posición reconocida","a.unsureSquares.one":"Posición reconocida. Hay dudas en {n} casilla: si la jugada parece rara, revísala con «Colocar posición».","a.unsureSquares.other":"Posición reconocida. Hay dudas en {n} casillas: si la jugada parece rara, revísala con «Colocar posición».","a.readScreen":"Posición leída de la pantalla.","a.screenOff":"La posición se leyó de la pantalla, pero algo no cuadra{err}. Corrígela y pulsa «Usar posición».","a.nothing":"No se jugó nada","a.nothingSame":"No se jugó nada, la posición es la misma","a.seen":"Reconocido: {moves}","a.same":"La posición no ha cambiado.","a.whichMove":"No está claro qué jugada se hizo. Elige una","a.analyze":"Analizar","a.promo":"Coronación: {piece}.","a.change":"Cambiar","a.newGameToast":"Nueva partida desde la posición inicial. Fotografía el tablero.","a.posSet":"Posición colocada. Haz una foto después de la próxima jugada.","a.undone":"Se deshizo {san}.","a.engineInfo":"Stockfish 19 (red NNUE pequeña), {flavor}{threads}.","a.threads":", {n} hilos","a.multi":"multihilo","a.single":"un hilo","a.engineFail":"Stockfish no se cargó","a.engineThinking":"Stockfish está pensando…","a.engineLoading":"Cargando Stockfish…","a.engineServe":"Stockfish no se cargó. Abre el sitio a través de un servidor web (ver README).","a.gameOver":"La partida ha terminado.","a.mateLose":"Jaque mate. Gana tu rival.","a.mateWin":"Jaque mate. Ganas tú.","a.stalemate":"Ahogado, tablas.","a.threefold":"Triple repetición, tablas.","a.material":"Material insuficiente, tablas.","a.draw":"Tablas.","a.endTitle":"Fin de la partida","a.oppTurn":"Juega tu rival","a.oppWait":"Espera a que tu rival juegue y vuelve a fotografiar el tablero.","a.ooShort":"enroque corto","a.oooShort":"enroque largo","a.wdl":"Victoria {w}%, tablas {d}%, derrota {l}%","a.eraser":"Borrador: quitar una pieza","a.badFen":"FEN no válido: {e}","a.sideInCheck":"El bando que no juega no puede estar en jaque.","a.oneKing":"Cada bando necesita exactamente un rey.","a.pawnRank":"Los peones no pueden estar en la primera ni en la última fila.","a.impossible":"Posición imposible: {e}","a.shootFirst":"Primero fotografía el tablero y después léelo.","a.seeN":"Se encontraron {n} piezas. Colócalas en los círculos: un círculo blanco es una pieza blanca y uno negro, una negra.","a.seeNone":"No se encontraron piezas en la foto.","a.dragCorners":"Arrastra los 4 puntos a las esquinas de la zona de juego","a.recorded":"Jugada anotada. Haz otra foto cuando tu rival haya respondido.","a.pgnCopied":"PGN copiado.","a.copyFail":"No se pudo copiar: el navegador bloqueó el portapapeles.","a.boardLabel":"Tablero de ajedrez","a.mateSym":"M","a.files":"a,be,ce,de,e,efe,ge,hache","a.n.k":"rey","a.n.q":"dama","a.n.r":"torre","a.n.b":"alfil","a.n.n":"caballo","a.n.p":"peón","a.w.k":"Rey blanco","a.w.q":"Dama blanca","a.w.r":"Torre blanca","a.w.b":"Alfil blanco","a.w.n":"Caballo blanco","a.w.p":"Peón blanco","a.b.k":"Rey negro","a.b.q":"Dama negra","a.b.r":"Torre negra","a.b.b":"Alfil negro","a.b.n":"Caballo negro","a.b.p":"Peón negro","a.x.w.q":"la dama blanca","a.x.w.r":"la torre blanca","a.x.w.b":"el alfil blanco","a.x.w.n":"el caballo blanco","a.x.w.p":"el peón blanco","a.x.b.q":"la dama negra","a.x.b.r":"la torre negra","a.x.b.b":"el alfil negro","a.x.b.n":"el caballo negro","a.x.b.p":"el peón negro","a.mv":"{piece} de {from} a {to}","a.takes":", captura {victim}","a.ep":" (al paso)","a.becomes":" y corona {piece}","a.oo.w":"Las blancas enrocan corto","a.oo.b":"Las negras enrocan corto","a.ooo.w":"Las blancas enrocan largo","a.ooo.b":"Las negras enrocan largo","a.mate":", mate","a.check":", jaque","a.say.oo":"Enroque corto","a.say.ooo":"Enroque largo","a.say.to":"{piece} a {sq}","a.say.takes":"{piece} captura en {sq}","a.say.promo":", corona {piece}","a.say.mate":", mate","a.say.check":", jaque","a.signIn":"Entrar","a.signInGoogle":"Continuar con Google","a.account":"Cuenta","a.signOut":"Cerrar sesión","a.signedOut":"Sesión cerrada.","a.email":"Correo","a.plan":"Plan","a.planFree":"Gratis (partidas gratis restantes: {n})","a.planMonthly":"Mensual","a.planYearly":"Anual","a.renews":"se renueva el {date}","a.endsOn":"termina el {date}","a.manage":"Para cancelar o cambiar de plan, usa el enlace del correo de recibo de Paddle.","a.monthly":"2,49 € al mes","a.yearly":"12,99 € al año","a.gateSignTitle":"Entra para empezar una partida","a.gateSignText":"Tu primera partida con la cámara o con fotos es gratis. Entra con Google para que se pueda contar.","a.gateSubTitle":"Ya usaste tu partida gratis","a.gateSubText":"Sigue escaneando con una suscripción: 2,49 € al mes o 12,99 € al año. El tablero de demostración sigue siendo gratis.","a.gateErr":"No se pudo comprobar tu suscripción. Revisa la conexión y vuelve a intentarlo.","a.freeStarted":"Tu partida gratis ha empezado. Dura tres horas.","a.soon":"Las suscripciones abrirán pronto. Hasta entonces, todas las partidas son gratis.","a.thanks":"Gracias. Tu suscripción está activa; puede tardar un minuto en aparecer."}</script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

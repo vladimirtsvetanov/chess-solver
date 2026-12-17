@@ -2,6 +2,8 @@
 // highlights, click/drag move input and an edit mode for custom positions.
 
 const NS = 'http://www.w3.org/2000/svg';
+import { t } from './i18n.js';
+
 const PIECE_URL = (color, type) => new URL(`../assets/pieces/${color}${type.toUpperCase()}.svg`, import.meta.url).href;
 const FILES = 'abcdefgh';
 
@@ -25,7 +27,7 @@ export class BoardView {
     this.selected = null;
     this.targets = [];
     this.mode = 'move';          // 'move' | 'edit' | 'locked'
-    this.svg = el('svg', { viewBox: '0 0 800 800', class: 'board-svg', role: 'img', 'aria-label': 'Шахматна дъска' });
+    this.svg = el('svg', { viewBox: '0 0 800 800', class: 'board-svg', role: 'img', 'aria-label': t('a.boardLabel') });
     container.appendChild(this.svg);
     el('defs', {}, this.svg).innerHTML = `
       <marker id="ah-best" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--arrow-best)"/></marker>

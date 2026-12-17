@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <meta name="theme-color" content="#ffffff">
+  <title data-i18n="p.title">Chess Move Scanner : scanner d'échiquier, le meilleur coup en photo</title>
+  <meta name="description" data-i18n-content="p.description" content="Photographiez un échiquier, un écran ou une capture et voyez le meilleur coup. Reconnaît les pièces en bois et les parties en cours. Stockfish 19 calcule sur votre téléphone, vos photos restent privées.">
+  <link rel="canonical" href="https://vladimirtsvetanov.github.io/chess-solver/fr/">
+  <link rel="alternate" hreflang="en" href="https://vladimirtsvetanov.github.io/chess-solver/">
+  <link rel="alternate" hreflang="bg" href="https://vladimirtsvetanov.github.io/chess-solver/bg/">
+  <link rel="alternate" hreflang="de" href="https://vladimirtsvetanov.github.io/chess-solver/de/">
+  <link rel="alternate" hreflang="es" href="https://vladimirtsvetanov.github.io/chess-solver/es/">
+  <link rel="alternate" hreflang="fr" href="https://vladimirtsvetanov.github.io/chess-solver/fr/">
+  <link rel="alternate" hreflang="it" href="https://vladimirtsvetanov.github.io/chess-solver/it/">
+  <link rel="alternate" hreflang="pt" href="https://vladimirtsvetanov.github.io/chess-solver/pt/">
+  <link rel="alternate" hreflang="ru" href="https://vladimirtsvetanov.github.io/chess-solver/ru/">
+  <link rel="alternate" hreflang="tr" href="https://vladimirtsvetanov.github.io/chess-solver/tr/">
+  <link rel="alternate" hreflang="hi" href="https://vladimirtsvetanov.github.io/chess-solver/hi/">
+  <link rel="alternate" hreflang="zh" href="https://vladimirtsvetanov.github.io/chess-solver/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://vladimirtsvetanov.github.io/chess-solver/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Chess Move Scanner">
+  <meta property="og:title" content="Chess Move Scanner : scanner d'échiquier, le meilleur coup en photo">
+  <meta property="og:description" content="Photographiez un échiquier, un écran ou une capture et voyez le meilleur coup. Reconnaît les pièces en bois et les parties en cours. Stockfish 19 calcule sur votre téléphone, vos photos restent privées.">
+  <meta property="og:url" content="https://vladimirtsvetanov.github.io/chess-solver/fr/">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:image" content="https://vladimirtsvetanov.github.io/chess-solver/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Chess Move Scanner","url":"https://vladimirtsvetanov.github.io/chess-solver/fr/","inLanguage":"fr","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","description":"Photographiez un échiquier, un écran ou une capture et voyez le meilleur coup. Reconnaît les pièces en bois et les parties en cours. Stockfish 19 calcule sur votre téléphone, vos photos restent privées.","offers":[{"@type":"Offer","price":"0","priceCurrency":"EUR","name":"Gratuit"},{"@type":"Offer","price":"2.49","priceCurrency":"EUR","name":"Mensuel"},{"@type":"Offer","price":"12.99","priceCurrency":"EUR","name":"Annuel"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Est-ce que ça marche avec tous les jeux d'échecs ?","acceptedAnswer":{"@type":"Answer","text":"Les pièces de tournoi classiques donnent les meilleurs résultats. Les pièces à thème inhabituelles peuvent être mal lues ; vous pouvez corriger chaque case avant l'analyse."}},{"@type":"Question","name":"Puis-je l'utiliser en ligne contre des personnes ?","acceptedAnswer":{"@type":"Answer","text":"Non. L'aide d'un moteur dans des parties contre d'autres personnes enfreint les règles de fair-play des sites et des clubs d'échecs. Utilisez-le pour vous entraîner : problèmes, livres, parties contre l'ordinateur et analyse de vos parties une fois terminées."}},{"@type":"Question","name":"Mes photos sont-elles envoyées ?","acceptedAnswer":{"@type":"Answer","text":"Non. L'échiquier est reconnu et analysé sur votre appareil. Notre serveur ne stocke que votre connexion et votre abonnement."}},{"@type":"Question","name":"Qu'est-ce qui compte comme une partie ?","acceptedAnswer":{"@type":"Answer","text":"Une partie commence quand vous ouvrez la caméra ou importez une photo, et dure trois heures. L'échiquier de démo ne compte pas."}},{"@type":"Question","name":"Comment résilier ?","acceptedAnswer":{"@type":"Answer","text":"À tout moment, avec le lien de l'e-mail de reçu de Paddle. Vous gardez l'accès jusqu'à la fin de la période payée."}},{"@type":"Question","name":"De quoi ai-je besoin ?","acceptedAnswer":{"@type":"Answer","text":"Un téléphone, une tablette ou un ordinateur récent avec Chrome, Safari, Edge ou Firefox. La caméra est facultative : vous pouvez importer des photos."}}]}</script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Move Scanner">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preload" href="vendor/fonts/golos-text-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // turn on cross-origin isolation (threads) where the server can't send the headers
+    if (!window.crossOriginIsolated && window.isSecureContext && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('coi-sw.js').then((reg) => {
+        if (navigator.serviceWorker.controller || sessionStorage.getItem('coi-reload')) return;
+        sessionStorage.setItem('coi-reload', '1');
+        const go = () => location.reload();
+        if (reg.active) go(); else navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
+      }).catch(() => {});
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#app" aria-label="Chess Move Scanner">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 10V5a2 2 0 0 1 2-2h5M22 3h5a2 2 0 0 1 2 2v5M29 22v5a2 2 0 0 1-2 2h-5M10 29H5a2 2 0 0 1-2-2v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M11.5 23.5h10l-.9-3.3c2-1.3 3-3.6 2.6-6-.5-3.2-3.4-5.4-6.6-5.2l-3 1.9-.2 1.9-1.8 2.2 1.1 1.4 2.3-.8 1 .8-1.6 3.7z" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">Chess Move Scanner</span>
+    </a>
+    <nav class="topnav" data-i18n-aria="p.navLabel" aria-label="Sections">
+      <a href="#features" data-i18n="p.navFeatures">Fonctions</a>
+      <a href="#pricing" data-i18n="p.navPricing">Tarifs</a>
+      <a href="#faq" data-i18n="p.navFaq">Questions</a>
+    </nav>
+    <div class="side-switch" role="radiogroup" data-i18n-aria="p.sideLabel" aria-label="Avec quelle couleur jouez-vous ?">
+      <button type="button" role="radio" data-color="w" aria-checked="true">
+        <img src="assets/pieces/wK.svg" alt="" width="20" height="20"><span data-i18n="p.white">Blancs</span>
+      </button>
+      <button type="button" role="radio" data-color="b" aria-checked="false">
+        <img src="assets/pieces/bK.svg" alt="" width="20" height="20"><span data-i18n="p.black">Noirs</span>
+      </button>
+    </div>
+    <label class="lang-pick">
+      <span class="visually-hidden" data-i18n="p.language">Langue</span>
+      <span class="lang-code" aria-hidden="true">FR</span>
+      <select id="lang-select"><option value="en">EN · English</option><option value="bg">BG · Български</option><option value="de">DE · Deutsch</option><option value="es">ES · Español</option><option value="fr" selected>FR · Français</option><option value="it">IT · Italiano</option><option value="pt">PT · Português</option><option value="ru">RU · Русский</option><option value="tr">TR · Türkçe</option><option value="hi">HI · हिन्दी</option><option value="zh">ZH · 中文</option></select>
+    </label>
+    <button type="button" class="btn btn-line btn-account" id="btn-account" hidden><span>Sign in</span></button>
+    <button type="button" class="icon-btn" id="btn-settings" data-i18n-aria="p.settings" data-i18n-title="p.settings" aria-label="Réglages" title="Réglages">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+  </header>
+
+  <main>
+  <div class="app-band" id="app">
+  <div class="layout">
+    <section class="stage-col" data-i18n-aria="p.cameraLabel" aria-label="Caméra">
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted autoplay></video>
+        <canvas id="photo" hidden></canvas>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="stage-status" id="stage-status" hidden>
+          <span class="status-dot"></span><span id="status-text"></span>
+        </div>
+
+        <div class="welcome" id="welcome">
+          <div class="welcome-inner">
+            <h1 data-i18n="p.h1">Photographiez l'échiquier et voyez le meilleur coup</h1>
+            <p data-i18n="p.lede">Fonctionne avec des pièces en bois, des écrans et des parties déjà commencées. Stockfish 19 calcule sur votre téléphone, et vos photos ne le quittent jamais.</p>
+            <div class="welcome-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-camera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                <span data-i18n="p.openCamera">Ouvrir la caméra</span>
+              </button>
+              <label class="btn btn-line btn-lg file-btn">
+                <input type="file" accept="image/*" id="file-input-welcome" class="visually-hidden">
+                <span data-i18n="p.choosePhoto">Choisir une photo</span>
+              </label>
+            </div>
+            <button type="button" class="link-btn" id="btn-demo" data-i18n="p.tryDemo">Essayer d'abord sur un échiquier de démo</button>
+            <p class="welcome-error" id="camera-error" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-tools" id="stage-tools" hidden>
+        <button type="button" class="btn btn-primary btn-shoot" id="btn-shoot">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5.5" fill="currentColor"/></svg>
+          <span data-i18n="p.shoot">Prendre une photo</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-shoot" id="btn-retake" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span data-i18n="p.retake">Nouvelle photo</span>
+        </button>
+        <label class="btn btn-line file-btn" data-i18n-title="p.galleryTitle" title="Choisir une photo dans la galerie">
+          <input type="file" accept="image/*" id="file-input" class="visually-hidden">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span data-i18n="p.gallery">Galerie</span>
+        </label>
+        <button type="button" class="btn btn-line" id="btn-corners" aria-pressed="false" data-i18n-title="p.adjustTitle" title="Déplacer les coins à la main" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 1-1 11-11-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6" cy="6" r="2" fill="currentColor"/><circle cx="18" cy="7" r="2" fill="currentColor"/><circle cx="17" cy="18" r="2" fill="currentColor"/><circle cx="6" cy="17" r="2" fill="currentColor"/></svg>
+          <span data-i18n="p.adjust">Ajuster les coins</span>
+        </button>
+        <label class="select-wrap" data-i18n-title="p.cameraLabel" title="Caméra">
+          <span class="visually-hidden" data-i18n="p.cameraLabel">Caméra</span>
+          <select id="camera-select" hidden></select>
+        </label>
+        <button type="button" class="btn btn-line" id="btn-stop" data-i18n-title="p.stopTitle" title="Éteindre la caméra">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+          <span data-i18n="p.stop">Arrêter</span>
+        </button>
+      </div>
+
+      <ol class="setup-steps" id="setup-steps" data-i18n-aria="p.stepsLabel" aria-label="Mode d'emploi">
+        <li data-step="camera"><span class="step-mark"></span><div><strong data-i18n="p.step1">Caméra</strong><span data-i18n="p.step1t">Ouvrez la caméra ou choisissez une photo dans la galerie.</span></div></li>
+        <li data-step="photo"><span class="step-mark"></span><div><strong data-i18n="p.step2">Première photo</strong><span data-i18n="p.step2t">Photographiez tout l'échiquier : la position initiale ou une partie déjà commencée.</span></div></li>
+        <li data-step="move"><span class="step-mark"></span><div><strong data-i18n="p.step3">Après chaque coup</strong><span data-i18n="p.step3t">Quand votre adversaire a joué, reprenez une photo. Les deux coups sont reconnus.</span></div></li>
+      </ol>
+    </section>
+
+    <aside class="rail" data-i18n-aria="p.analysisLabel" aria-label="Analyse">
+      <section class="choices" id="choices" hidden aria-live="polite">
+        <h2 data-i18n="p.whichTitle">Quel coup a été joué ?</h2>
+        <p data-i18n="p.whichText">La photo correspond à plusieurs coups. La flèche sur la photo montre celui qui est surligné. Choisissez le bon ou jouez-le sur l'échiquier ci-dessous.</p>
+        <div class="choice-list" id="choice-list"></div>
+        <button type="button" class="link-btn" id="btn-recognize" data-i18n="p.noneOfThese">Aucun : lire toutes les pièces de la photo</button>
+      </section>
+
+      <section class="move-card" id="move-card" aria-live="polite">
+        <div class="mc-head">
+          <span class="mc-title" id="mc-title" data-i18n="p.yourMove">Votre coup</span>
+          <span class="mc-engine" id="mc-engine" data-i18n="a.engineLoading">Chargement de Stockfish…</span>
+        </div>
+        <div class="mc-move" id="mc-move">
+          <span class="mc-placeholder">—</span>
+        </div>
+        <div class="mc-facts">
+          <div><span class="fact-label" data-i18n="p.eval">Évaluation</span><span class="fact-value" id="mc-eval">—</span></div>
+          <div><span class="fact-label" data-i18n="p.depth">Profondeur</span><span class="fact-value" id="mc-depth">—</span></div>
+          <div><span class="fact-label" data-i18n="p.wdl">Victoire / nulle / défaite</span><span class="fact-value" id="mc-wdl">—</span></div>
+        </div>
+        <ol class="mc-lines" id="mc-lines"></ol>
+        <button type="button" class="btn btn-ink" id="btn-played" data-i18n="p.played" hidden>J'ai joué ce coup</button>
+      </section>
+
+      <section class="twin" data-i18n-aria="p.twinLabel" aria-label="Position reconnue">
+        <div class="evalbar" id="evalbar" aria-hidden="true"><div class="evalbar-fill" id="evalbar-fill"></div></div>
+        <div class="twin-board" id="twin-board"></div>
+      </section>
+
+      <div class="game-actions">
+        <button type="button" class="btn btn-line" id="btn-new" data-i18n="p.newGame">Nouvelle partie</button>
+        <button type="button" class="btn btn-line" id="btn-edit" data-i18n="p.setPos">Saisir une position</button>
+        <button type="button" class="btn btn-line" id="btn-undo" data-i18n="p.undo">Annuler</button>
+      </div>
+
+      <section class="scoresheet" data-i18n-aria="p.movesLabel" aria-label="Coups joués">
+        <div class="scoresheet-head">
+          <h2 data-i18n="p.game">Partie</h2>
+          <button type="button" class="link-btn" id="btn-copy-pgn" data-i18n="p.copyPgn">Copier le PGN</button>
+        </div>
+        <ol class="moves" id="moves"></ol>
+        <p class="moves-empty" id="moves-empty" data-i18n="p.movesEmpty">Les coups apparaîtront ici dès que vous jouerez.</p>
+      </section>
+    </aside>
+  </div>
+  </div>
+
+  <div class="landing">
+    <section class="block" id="features" aria-labelledby="features-title">
+      <div class="block-head">
+        <h2 id="features-title" data-i18n="p.featTitle">Un scanner d'échecs pour de vrais échiquiers</h2>
+        <p data-i18n="p.featLede">Pointez votre téléphone vers une partie sur la table, dans un livre ou sur un écran. Il reconnaît les pièces, note les coups et vous donne le coup le plus fort.</p>
+      </div>
+      <dl class="features">
+        <div><dt data-i18n="p.f1">Pièces en bois et en plastique</dt><dd data-i18n="p.f1t">Un réseau de neurones entraîné sur des photos de vrais jeux distingue un cavalier d'un fou à la lumière d'une pièce et sous un angle.</dd></div>
+        <div><dt data-i18n="p.f2">Écrans et captures</dt><dd data-i18n="p.f2t">Photographiez un moniteur ou importez une capture d'un échiquier numérique. Un second réseau lit les pièces 2D dans les styles courants.</dd></div>
+        <div><dt data-i18n="p.f3">Parties déjà commencées</dt><dd data-i18n="p.f3t">Commencez depuis n'importe quelle position. La première photo lit toutes les pièces ; ensuite chaque nouvelle photo est rapprochée du coup joué.</dd></div>
+        <div><dt data-i18n="p.f4">Stockfish 19 sur votre appareil</dt><dd data-i18n="p.f4t">Le moteur open source le plus fort tourne dans le navigateur et utilise tous les cœurs de votre téléphone ou ordinateur.</dd></div>
+        <div><dt data-i18n="p.f5">Vos photos restent chez vous</dt><dd data-i18n="p.f5t">La reconnaissance et l'analyse se font sur votre appareil. Les photos ne sont jamais envoyées.</dd></div>
+        <div><dt data-i18n="p.f6">Des coups en toutes lettres</dt><dd data-i18n="p.f6t">Quand une photo correspond à plusieurs coups, vous les voyez écrits et dessinés sur la photo, et vous choisissez le bon.</dd></div>
+        <div><dt data-i18n="p.f7">Feuille de partie et PGN</dt><dd data-i18n="p.f7t">Chaque coup reconnu est noté. Copiez la partie en PGN pour Lichess, ChessBase ou toute base de données.</dd></div>
+        <div><dt data-i18n="p.f8">Sur votre écran d'accueil</dt><dd data-i18n="p.f8t">Ajoutez-le à l'écran d'accueil sur iPhone ou Android et ouvrez-le comme une application. Sans store ni installation.</dd></div>
+      </dl>
+    </section>
+
+    <section class="block" id="how" aria-labelledby="how-title">
+      <div class="block-head">
+        <h2 id="how-title" data-i18n="p.howTitle">Comment ça marche</h2>
+      </div>
+      <ol class="how">
+        <li><h3 data-i18n="p.how1">Choisissez votre camp</h3><p data-i18n="p.how1t">Choisissez Blancs ou Noirs en haut. Seuls vos coups sont calculés.</p></li>
+        <li><h3 data-i18n="p.how2">Photographiez l'échiquier</h3><p data-i18n="p.how2t">Tenez le téléphone pour que les 64 cases soient dans le cadre. L'échiquier et les pièces sont trouvés automatiquement.</p></li>
+        <li><h3 data-i18n="p.how3">Jouez la flèche</h3><p data-i18n="p.how3t">Le meilleur coup est dessiné sur votre photo. Après la réponse de l'adversaire, prenez la photo suivante.</p></li>
+      </ol>
+    </section>
+
+    <section class="block" id="pricing" aria-labelledby="pricing-title">
+      <div class="block-head">
+        <h2 id="pricing-title" data-i18n="p.priceTitle">Tarifs</h2>
+        <p data-i18n="p.priceLede">Une partie gratuite pour voir si cela fonctionne avec votre jeu. Ensuite, un abonnement au prix d'un café.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3 data-i18n="p.planFreeName">Gratuit</h3>
+          <p class="plan-price"><span data-i18n="p.planFreePrice">0 €</span></p>
+          <p class="plan-text" data-i18n="p.planFreeText">Une partie complète avec la caméra ou des photos. L'échiquier de démo est toujours gratuit.</p>
+          <a class="btn btn-line" href="#app" data-i18n="p.planFreeCta">Commencer une partie gratuite</a>
+        </div>
+        <div class="plan">
+          <h3 data-i18n="p.planMonthName">Mensuel</h3>
+          <p class="plan-price"><span data-i18n="p.planMonthPrice">2,49 €</span> <small data-i18n="p.perMonth">par mois</small></p>
+          <p class="plan-text" data-i18n="p.planMonthText">Parties illimitées. Résiliable à tout moment.</p>
+          <a class="btn btn-line" href="#pricing" data-plan="monthly" data-i18n="p.subscribe">S'abonner</a>
+        </div>
+        <div class="plan plan-main">
+          <h3 data-i18n="p.planYearName">Annuel</h3>
+          <p class="plan-price"><span data-i18n="p.planYearPrice">12,99 €</span> <small data-i18n="p.perYear">par an</small></p>
+          <p class="plan-text" data-i18n="p.planYearText">Parties illimitées. Moins de la moitié du prix mensuel.</p>
+          <a class="btn btn-primary" href="#pricing" data-plan="yearly" data-i18n="p.subscribe">S'abonner</a>
+        </div>
+      </div>
+      <p class="fine" data-i18n="p.priceFine">Prix TTC. Paiement par carte, PayPal, Apple Pay, Google Pay et moyens locaux. Les paiements sont gérés par Paddle, notre revendeur.</p>
+    </section>
+
+    <section class="block" id="faq" aria-labelledby="faq-title">
+      <div class="block-head">
+        <h2 id="faq-title" data-i18n="p.faqTitle">Questions</h2>
+      </div>
+      <div class="faq">
+        <details><summary data-i18n="p.q1">Est-ce que ça marche avec tous les jeux d'échecs ?</summary><p data-i18n="p.q1a">Les pièces de tournoi classiques donnent les meilleurs résultats. Les pièces à thème inhabituelles peuvent être mal lues ; vous pouvez corriger chaque case avant l'analyse.</p></details>
+        <details><summary data-i18n="p.q2">Puis-je l'utiliser en ligne contre des personnes ?</summary><p data-i18n="p.q2a">Non. L'aide d'un moteur dans des parties contre d'autres personnes enfreint les règles de fair-play des sites et des clubs d'échecs. Utilisez-le pour vous entraîner : problèmes, livres, parties contre l'ordinateur et analyse de vos parties une fois terminées.</p></details>
+        <details><summary data-i18n="p.q3">Mes photos sont-elles envoyées ?</summary><p data-i18n="p.q3a">Non. L'échiquier est reconnu et analysé sur votre appareil. Notre serveur ne stocke que votre connexion et votre abonnement.</p></details>
+        <details><summary data-i18n="p.q4">Qu'est-ce qui compte comme une partie ?</summary><p data-i18n="p.q4a">Une partie commence quand vous ouvrez la caméra ou importez une photo, et dure trois heures. L'échiquier de démo ne compte pas.</p></details>
+        <details><summary data-i18n="p.q5">Comment résilier ?</summary><p data-i18n="p.q5a">À tout moment, avec le lien de l'e-mail de reçu de Paddle. Vous gardez l'accès jusqu'à la fin de la période payée.</p></details>
+        <details><summary data-i18n="p.q6">De quoi ai-je besoin ?</summary><p data-i18n="p.q6a">Un téléphone, une tablette ou un ordinateur récent avec Chrome, Safari, Edge ou Firefox. La caméra est facultative : vous pouvez importer des photos.</p></details>
+      </div>
+    </section>
+  </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-brand">Chess Move Scanner</p>
+      <nav class="footer-links" data-i18n-aria="p.legalLabel" aria-label="Mentions légales">
+        <a href="terms.html" data-i18n="p.terms">Conditions</a>
+        <a href="privacy.html" data-i18n="p.privacy">Confidentialité</a>
+        <a href="refund.html" data-i18n="p.refunds">Remboursements</a>
+        <a href="THIRD_PARTY_NOTICES.md" data-i18n="p.credits">Crédits</a>
+      </nav>
+      <nav class="footer-langs" data-i18n-aria="p.language" aria-label="Langue"><a href="./" hreflang="en" lang="en" data-lang="en">English</a>
+        <a href="bg/" hreflang="bg" lang="bg" data-lang="bg">Български</a>
+        <a href="de/" hreflang="de" lang="de" data-lang="de">Deutsch</a>
+        <a href="es/" hreflang="es" lang="es" data-lang="es">Español</a>
+        <a href="fr/" hreflang="fr" lang="fr" data-lang="fr" aria-current="page">Français</a>
+        <a href="it/" hreflang="it" lang="it" data-lang="it">Italiano</a>
+        <a href="pt/" hreflang="pt" lang="pt" data-lang="pt">Português</a>
+        <a href="ru/" hreflang="ru" lang="ru" data-lang="ru">Русский</a>
+        <a href="tr/" hreflang="tr" lang="tr" data-lang="tr">Türkçe</a>
+        <a href="hi/" hreflang="hi" lang="hi" data-lang="hi">हिन्दी</a>
+        <a href="zh/" hreflang="zh" lang="zh" data-lang="zh">中文</a></nav>
+    </div>
+  </footer>
+
+  <dialog class="sheet" id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="settings-title" data-i18n="p.settings">Réglages</h2>
+      <label class="field">
+        <span data-i18n="p.thinkTime">Temps de réflexion</span>
+        <select id="set-time">
+          <option value="1000" data-i18n="p.t1">1 seconde, rapide</option>
+          <option value="3000" selected data-i18n="p.t3">3 secondes, recommandé</option>
+          <option value="8000" data-i18n="p.t8">8 secondes, plus profond</option>
+          <option value="inf" data-i18n="p.tinf">Jusqu'à l'arrêt, le plus précis</option>
+        </select>
+      </label>
+      <label class="field">
+        <span data-i18n="p.linesLabel">Variantes affichées</span>
+        <select id="set-lines">
+          <option value="1" data-i18n="p.l1">Le meilleur coup seulement</option>
+          <option value="2" data-i18n="p.l2">Deux variantes</option>
+          <option value="3" selected data-i18n="p.l3">Trois variantes</option>
+        </select>
+      </label>
+      <label class="toggle"><input type="checkbox" id="set-grid" checked><span data-i18n="p.optGrid">Grille sur la photo</span></label>
+      <label class="toggle"><input type="checkbox" id="set-sound" checked><span data-i18n="p.optSound">Son quand un coup est reconnu</span></label>
+      <label class="toggle"><input type="checkbox" id="set-voice"><span data-i18n="p.optVoice">Annoncer le meilleur coup à voix haute</span></label>
+      <p class="sheet-note" id="engine-info"></p>
+      <div class="sheet-actions"><button class="btn btn-primary" value="close" data-i18n="p.done">Terminé</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet sheet-wide" id="editor-dialog" aria-labelledby="editor-title">
+    <form method="dialog" class="sheet-body editor">
+      <h2 id="editor-title" data-i18n="p.setPos">Saisir une position</h2>
+      <p class="sheet-note" data-i18n="p.editorNote">Choisissez une pièce et touchez une case. Touchez à nouveau avec la même pièce pour l'enlever. « Lire la photo » reconnaît toutes les pièces avec le réseau de neurones ; corrigez ensuite les erreurs.</p>
+      <div class="editor-grid">
+        <div class="editor-board" id="editor-board"></div>
+        <div class="editor-side">
+          <div class="palette" id="palette" role="radiogroup" data-i18n-aria="p.paletteLabel" aria-label="Pièce à placer"></div>
+          <fieldset class="field">
+            <legend data-i18n="p.toMove">Trait aux</legend>
+            <div class="seg">
+              <label><input type="radio" name="ed-turn" value="w" checked><span data-i18n="p.white">Blancs</span></label>
+              <label><input type="radio" name="ed-turn" value="b"><span data-i18n="p.black">Noirs</span></label>
+            </div>
+          </fieldset>
+          <div class="editor-buttons">
+            <button type="button" class="btn btn-line" id="ed-start" data-i18n="p.startPos">Position initiale</button>
+            <button type="button" class="btn btn-line" id="ed-clear" data-i18n="p.clear">Vider</button>
+            <button type="button" class="btn btn-line" id="ed-scan" data-i18n="p.scan">Lire la photo</button>
+          </div>
+          <label class="field">
+            <span>FEN</span>
+            <input type="text" id="ed-fen" spellcheck="false" autocomplete="off">
+          </label>
+          <p class="editor-error" id="ed-error" role="alert"></p>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn btn-line" value="cancel" data-i18n="p.cancel">Annuler</button>
+        <button class="btn btn-primary" id="ed-apply" value="apply" data-i18n="p.usePos">Utiliser la position</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="gate-dialog" aria-labelledby="gate-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="gate-title"></h2>
+      <p class="sheet-note" id="gate-text"></p>
+      <button type="button" class="btn btn-primary btn-lg btn-google" id="gate-signin">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z" fill="#FBBC05"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6z" fill="#EA4335"/></svg>
+        <span data-i18n="a.signInGoogle">Continuer avec Google</span>
+      </button>
+      <div class="gate-plans" id="gate-plans">
+        <a class="btn btn-line btn-lg" href="#pricing" data-plan="monthly" data-i18n="a.monthly">2,49 € par mois</a>
+        <a class="btn btn-primary btn-lg" href="#pricing" data-plan="yearly" data-i18n="a.yearly">12,99 € par an</a>
+      </div>
+      <div class="sheet-actions"><button class="btn btn-line" value="close" data-i18n="p.notNow">Pas maintenant</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="account-dialog" aria-labelledby="account-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="account-title" data-i18n="a.account">Compte</h2>
+      <dl class="acc">
+        <div><dt data-i18n="a.email">E-mail</dt><dd id="acc-email"></dd></div>
+        <div><dt data-i18n="a.plan">Formule</dt><dd><span id="acc-plan"></span> <span class="acc-renew" id="acc-renew"></span></dd></div>
+      </dl>
+      <div class="gate-plans" id="acc-plans" hidden>
+        <a class="btn btn-line" href="#pricing" data-plan="monthly" data-i18n="a.monthly">2,49 € par mois</a>
+        <a class="btn btn-primary" href="#pricing" data-plan="yearly" data-i18n="a.yearly">12,99 € par an</a>
+      </div>
+      <p class="sheet-note" data-i18n="a.manage">Pour résilier ou changer de formule, utilisez le lien de l'e-mail de reçu de Paddle.</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-line" id="acc-signout" data-i18n="a.signOut">Se déconnecter</button>
+        <button class="btn btn-primary" value="close" data-i18n="p.done">Terminé</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script id="i18n" type="application/json">{"p.adjust":"Ajuster les coins","p.yourMove":"Votre coup","a.camHttps":"La caméra ne fonctionne que via une connexion sécurisée (https://) ou sur localhost. Ouvrez le site à une telle adresse.","a.camDenied":"L'accès à la caméra a été bloqué. Autorisez-le avec l'icône de cadenas près de l'adresse, puis réessayez.","a.camNone":"Aucune caméra trouvée. Branchez-en une ou essayez l'échiquier de démo.","a.camBusy":"Une autre application utilise la caméra. Fermez-la et réessayez.","a.camFail":"La caméra n'a pas démarré ({e}).","a.camNoAccess":"Ce navigateur ne peut pas utiliser de caméra. Vous pouvez choisir une photo dans la galerie.","a.camOrPhoto":"Vous pouvez aussi choisir une photo enregistrée.","a.cameraN":"Caméra {n}","a.aimShoot":"Visez tout l'échiquier avec la caméra et prenez une photo","a.badImage":"Impossible d'ouvrir cette image. Essayez un JPG ou un PNG.","a.findingBoard":"Recherche de l'échiquier…","a.noBoard":"Échiquier introuvable. Faites glisser les 4 points sur les coins de la zone de jeu et appuyez sur « Analyser ».","a.reading":"Lecture de la position…","a.notStart":"Ce n'est pas la position initiale, toutes les pièces ont donc été lues.","a.notGame":"La photo ne correspond pas à la partie, toutes les pièces ont donc été lues.","a.readingPieces":"Lecture des pièces…","a.readingPiecesPct":"Lecture des pièces… {p} %","a.loadingNet":"Chargement du réseau de neurones…","a.loadingNetPct":"Chargement du réseau de neurones… {p} % (la première fois seulement, environ 35 Mo)","a.checkPos":"Vérifiez la position reconnue","a.checkFix":"Vérifiez-la et corrigez les erreurs (choisissez une pièce, touchez une case), puis appuyez sur « Utiliser la position ».","a.unsurePieces.one":"Doute sur {n} pièce.","a.unsurePieces.other":"Doute sur {n} pièces.","a.netFailed":"Le réseau de neurones ne s'est pas chargé. Vérifiez la connexion et réessayez, ou placez la position à la main.","a.recognised":"Position reconnue","a.unsureSquares.one":"Position reconnue. Doute sur {n} case : si le coup semble étrange, vérifiez avec « Saisir une position ».","a.unsureSquares.other":"Position reconnue. Doute sur {n} cases : si le coup semble étrange, vérifiez avec « Saisir une position ».","a.readScreen":"Position lue à l'écran.","a.screenOff":"La position a été lue à l'écran, mais quelque chose ne colle pas{err}. Corrigez-la et appuyez sur « Utiliser la position ».","a.nothing":"Rien n'a été joué","a.nothingSame":"Rien n'a été joué, la position est identique","a.seen":"Reconnu : {moves}","a.same":"La position n'a pas changé.","a.whichMove":"Coup joué incertain. Choisissez","a.analyze":"Analyser","a.promo":"Promotion : {piece}.","a.change":"Changer","a.newGameToast":"Nouvelle partie depuis la position initiale. Photographiez l'échiquier.","a.posSet":"Position définie. Prenez une photo après le prochain coup.","a.undone":"{san} annulé.","a.engineInfo":"Stockfish 19 (petit réseau NNUE), {flavor}{threads}.","a.threads":", {n} threads","a.multi":"multi-thread","a.single":"un seul thread","a.engineFail":"Stockfish ne s'est pas chargé","a.engineThinking":"Stockfish réfléchit…","a.engineLoading":"Chargement de Stockfish…","a.engineServe":"Stockfish ne s'est pas chargé. Ouvrez le site via un serveur web (voir README).","a.gameOver":"La partie est terminée.","a.mateLose":"Échec et mat. Votre adversaire gagne.","a.mateWin":"Échec et mat. Vous gagnez.","a.stalemate":"Pat, partie nulle.","a.threefold":"Triple répétition, partie nulle.","a.material":"Matériel insuffisant, partie nulle.","a.draw":"Partie nulle.","a.endTitle":"Fin de partie","a.oppTurn":"Coup de l'adversaire","a.oppWait":"Attendez que votre adversaire joue, puis photographiez l'échiquier à nouveau.","a.ooShort":"petit roque","a.oooShort":"grand roque","a.wdl":"Victoire {w} %, nulle {d} %, défaite {l} %","a.eraser":"Gomme : enlever une pièce","a.badFen":"FEN invalide : {e}","a.sideInCheck":"Le camp qui n'a pas le trait ne peut pas être en échec.","a.oneKing":"Chaque camp doit avoir exactement un roi.","a.pawnRank":"Les pions ne peuvent pas être sur la première ou la dernière rangée.","a.impossible":"Position impossible : {e}","a.shootFirst":"Photographiez d'abord l'échiquier, puis lisez-le.","a.seeN":"{n} pièces trouvées. Placez-les sur les cercles : un cercle blanc est une pièce blanche, un cercle noir une pièce noire.","a.seeNone":"Aucune pièce trouvée sur la photo.","a.dragCorners":"Faites glisser les 4 points sur les coins de la zone de jeu","a.recorded":"Coup noté. Reprenez une photo quand votre adversaire aura répondu.","a.pgnCopied":"PGN copié.","a.copyFail":"Copie impossible : le navigateur a bloqué le presse-papiers.","a.boardLabel":"Échiquier","a.mateSym":"M","a.files":"a,bé,cé,dé,e,èf,gé,ache","a.n.k":"roi","a.n.q":"dame","a.n.r":"tour","a.n.b":"fou","a.n.n":"cavalier","a.n.p":"pion","a.w.k":"Roi blanc","a.w.q":"Dame blanche","a.w.r":"Tour blanche","a.w.b":"Fou blanc","a.w.n":"Cavalier blanc","a.w.p":"Pion blanc","a.b.k":"Roi noir","a.b.q":"Dame noire","a.b.r":"Tour noire","a.b.b":"Fou noir","a.b.n":"Cavalier noir","a.b.p":"Pion noir","a.x.w.q":"la dame blanche","a.x.w.r":"la tour blanche","a.x.w.b":"le fou blanc","a.x.w.n":"le cavalier blanc","a.x.w.p":"le pion blanc","a.x.b.q":"la dame noire","a.x.b.r":"la tour noire","a.x.b.b":"le fou noir","a.x.b.n":"le cavalier noir","a.x.b.p":"le pion noir","a.mv":"{piece} de {from} à {to}","a.takes":", prend {victim}","a.ep":" (en passant)","a.becomes":" et devient {piece}","a.oo.w":"Les Blancs font le petit roque","a.oo.b":"Les Noirs font le petit roque","a.ooo.w":"Les Blancs font le grand roque","a.ooo.b":"Les Noirs font le grand roque","a.mate":", mat","a.check":", échec","a.say.oo":"Petit roque","a.say.ooo":"Grand roque","a.say.to":"{piece} en {sq}","a.say.takes":"{piece} prend en {sq}","a.say.promo":", promotion en {piece}","a.say.mate":", mat","a.say.check":", échec","a.signIn":"Se connecter","a.signInGoogle":"Continuer avec Google","a.account":"Compte","a.signOut":"Se déconnecter","a.signedOut":"Déconnecté.","a.email":"E-mail","a.plan":"Formule","a.planFree":"Gratuit (parties gratuites restantes : {n})","a.planMonthly":"Mensuel","a.planYearly":"Annuel","a.renews":"renouvellement le {date}","a.endsOn":"prend fin le {date}","a.manage":"Pour résilier ou changer de formule, utilisez le lien de l'e-mail de reçu de Paddle.","a.monthly":"2,49 € par mois","a.yearly":"12,99 € par an","a.gateSignTitle":"Connectez-vous pour commencer une partie","a.gateSignText":"Votre première partie avec la caméra ou des photos est gratuite. Connectez-vous avec Google pour qu'elle soit comptée.","a.gateSubTitle":"Votre partie gratuite est utilisée","a.gateSubText":"Continuez avec un abonnement : 2,49 € par mois ou 12,99 € par an. L'échiquier de démo reste gratuit.","a.gateErr":"Impossible de vérifier votre abonnement. Vérifiez la connexion et réessayez.","a.freeStarted":"Votre partie gratuite a commencé. Elle dure trois heures.","a.soon":"Les abonnements ouvrent bientôt. D'ici là, toutes les parties sont gratuites.","a.thanks":"Merci. Votre abonnement est actif ; il peut mettre une minute à apparaître."}</script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

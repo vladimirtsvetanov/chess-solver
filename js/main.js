@@ -1,4 +1,4 @@
-// Шахматно око — main controller.
+// Chess Move Scanner — main controller.
 // Camera viewfinder → photo → find the board → read the position against the
 // last known one → Stockfish → best move drawn on the photo.
 
@@ -12,6 +12,8 @@ import { sampleBoard, scanOccupancy } from './vision.js';
 import { detectBoard } from './detect.js';
 import { boardHomography } from './geometry.js';
 import { interpretPhoto, labelsOf, continuations } from './photo.js';
+import { t, tn, LANG, DECIMAL } from './i18n.js';
+import * as account from './account.js';
 import { loadPieceNet, recognizeCells, chooseRotation, recognizeScreenCells, cellsToBoard } from './pieces-nn.js';
 
 const $ = (id) => document.getElementById(id);
@@ -91,23 +93,25 @@ function beep(freq = 880, dur = 0.09) {
   } catch { /* audio not available */ }
 }
 
-const PIECE_NAME = { k: 'Цар', q: 'Дама', r: 'Топ', b: 'Офицер', n: 'Кон', p: 'Пешка' };
-const FILE_SPOKEN = { a: 'а', b: 'бе', c: 'це', d: 'де', e: 'е', f: 'еф', g: 'ге', h: 'ха' };
+/** Piece names: noun('q') → 'queen'; Noun('q') → 'Queen'. */
+const noun = (p) => t(`a.n.${p}`);
+const Noun = (p) => { const s = noun(p); return s.charAt(0).toLocaleUpperCase(LANG) + s.slice(1); };
+const FILE_SPOKEN = t('a.files').split(',');
 function speakMove(m) {
   if (!settings.voice || !('speechSynthesis' in window)) return;
   let text;
-  if (m.san.startsWith('O-O-O')) text = 'Голяма рокада';
-  else if (m.san.startsWith('O-O')) text = 'Малка рокада';
+  if (m.san.startsWith('O-O-O')) text = t('a.say.ooo');
+  else if (m.san.startsWith('O-O')) text = t('a.say.oo');
   else {
-    const sq = (s) => `${FILE_SPOKEN[s[0]]} ${s[1]}`;
-    text = `${PIECE_NAME[m.piece]} ${m.captured ? 'взима на ' : 'на '}${sq(m.to)}`;
-    if (m.promotion) text += `, произвежда ${PIECE_NAME[m.promotion].toLowerCase()}`;
+    const sq = `${FILE_SPOKEN[m.to.charCodeAt(0) - 97] || m.to[0]} ${m.to[1]}`;
+    text = t(m.captured ? 'a.say.takes' : 'a.say.to', { piece: Noun(m.piece), sq });
+    if (m.promotion) text += t('a.say.promo', { piece: noun(m.promotion) });
   }
-  if (m.san.includes('#')) text += ', мат';
-  else if (m.san.includes('+')) text += ', шах';
+  if (m.san.includes('#')) text += t('a.say.mate');
+  else if (m.san.includes('+')) text += t('a.say.check');
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'bg-BG';
-  const voice = speechSynthesis.getVoices().find((v) => v.lang?.toLowerCase().startsWith('bg'));
+  u.lang = LANG;
+  const voice = speechSynthesis.getVoices().find((v) => v.lang?.toLowerCase().startsWith(LANG));
   if (voice) u.voice = voice;
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
@@ -119,7 +123,7 @@ function figurine(san, color, imgSize = 20) {
   if (/^[KQRBN]/.test(san)) {
     const img = document.createElement('img');
     img.src = PIECE_URL(color, san[0].toLowerCase());
-    img.alt = PIECE_NAME[san[0].toLowerCase()];
+    img.alt = Noun(san[0].toLowerCase());
     img.width = img.height = imgSize;
     frag.appendChild(img);
     san = san.slice(1);
@@ -132,11 +136,11 @@ function formatScore(info, povSign = 1) {
   if (!info) return '—';
   if (info.scoreType === 'mate') {
     const m = info.score * povSign;
-    return m > 0 ? `М${m}` : `−М${Math.abs(m)}`;
+    return m > 0 ? `${t('a.mateSym')}${m}` : `−${t('a.mateSym')}${Math.abs(m)}`;
   }
   const v = (info.score * povSign) / 100;
-  const s = Math.abs(v).toFixed(v !== 0 && Math.abs(v) < 10 ? 1 : 0).replace('.', ',');
-  return v > 0.04 ? `+${s}` : v < -0.04 ? `−${s}` : '0,0';
+  const s = Math.abs(v).toFixed(v !== 0 && Math.abs(v) < 10 ? 1 : 0).replace('.', DECIMAL);
+  return v > 0.04 ? `+${s}` : v < -0.04 ? `−${s}` : `0${DECIMAL}0`;
 }
 
 function uciToMove(fen, uci) {
@@ -149,9 +153,10 @@ function uciToMove(fen, uci) {
 async function startCamera(deviceId) {
   $('camera-error').hidden = true;
   if (!Camera.supported()) {
-    showCameraError('Този браузър не дава достъп до камера. Можеш да избереш снимка от галерията.');
+    showCameraError(t('a.camNoAccess'));
     return;
   }
+  if (!(await account.allowGame())) return;
   try {
     stopDemo();
     await camera.start(deviceId);
@@ -160,7 +165,7 @@ async function startCamera(deviceId) {
     fillCameraList();
   } catch (err) {
     console.error(err);
-    showCameraError(Camera.explain(err) + ' Можеш и да избереш готова снимка.');
+    showCameraError(`${Camera.explain(err)} ${t('a.camOrPhoto')}`);
   }
 }
 
@@ -231,7 +236,7 @@ async function fillCameraList() {
     devices.forEach((d, i) => {
       const o = document.createElement('option');
       o.value = d.deviceId;
-      o.textContent = d.label || `Камера ${i + 1}`;
+      o.textContent = d.label || t('a.cameraN', { n: i + 1 });
       if (d.deviceId === camera.deviceId) o.selected = true;
       sel.appendChild(o);
     });
@@ -254,7 +259,7 @@ function unfreeze() {
   hideChoices();
   if (video.videoWidth) setAspect(video.videoWidth, video.videoHeight);
   else video.addEventListener('loadedmetadata', () => setAspect(video.videoWidth, video.videoHeight), { once: true });
-  setStatus('idle', 'Насочи камерата към цялата дъска и снимай');
+  setStatus('idle', t('a.aimShoot'));
   updateUI();
 }
 
@@ -282,6 +287,7 @@ async function takePhoto() {
 
 async function uploadPhoto(file) {
   if (!file) return;
+  if (state.source !== 'camera' && !(await account.allowGame())) return;
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
     if (!state.live) { state.source = 'upload'; showStage(); }
@@ -289,7 +295,7 @@ async function uploadPhoto(file) {
     await analyzePhoto();
   } catch (err) {
     console.error(err);
-    toast('Не успях да отворя тази снимка. Пробвай с JPG или PNG.');
+    toast(t('a.badImage'));
   }
 }
 
@@ -325,21 +331,21 @@ async function analyzePhoto({ corners = null } = {}) {
   state.busy = true;
   updateUI();
   try {
-    setStatus('busy', 'Търся дъската…');
+    setStatus('busy', t('a.findingBoard'));
     await nextFrame();
     const img = photoPixels();
     let c = corners;
     if (!c) {
       const t0 = performance.now();
       const det = detectBoard(img);
-      console.info('[detect]', det.error || `ok, ${det.inliers} точки`, `${Math.round(performance.now() - t0)} ms`);
+      console.info('[detect]', det.error || `ok, ${det.inliers} points`, `${Math.round(performance.now() - t0)} ms`);
       c = det.corners || null;
     }
     if (!c) {
       overlay.corners = state.calib?.corners || defaultCorners();
       overlay.rotation = 0;
       setEditing(true);
-      setStatus('alert', 'Не намерих дъската. Премести 4-те точки върху ъглите на полето и натисни „Анализирай“.');
+      setStatus('alert', t('a.noBoard'));
       return;
     }
     overlay.corners = c;
@@ -347,11 +353,11 @@ async function analyzePhoto({ corners = null } = {}) {
     overlay.draw();
     // a board on a screen (screenshot / photo of a monitor): read every square
     if (state.screenMode || (state.game.history().length === 0 && !state.prevDesc)) {
-      setStatus('busy', 'Разпознавам позицията…');
+      setStatus('busy', t('a.reading'));
       const scr = await readScreen(c);
       if (scr) { applyScreen(scr, c); return; }
     }
-    setStatus('busy', 'Разпознавам позицията…');
+    setStatus('busy', t('a.reading'));
     await nextFrame();
     const t0 = performance.now();
     const res = interpretPhoto(img, c, state.game.fen(), { rotation: null, userColor: state.userColor, prevDesc: state.prevDesc, prevCorners: state.prevCorners });
@@ -368,8 +374,8 @@ async function analyzePhoto({ corners = null } = {}) {
     if (mismatch > (firstPhoto ? 5 : 10)) {
       state.busy = false;
       await recognizeWholePosition(c, firstPhoto
-        ? 'Това не е началната позиция, затова разпознах всички фигури.'
-        : 'Снимката не съвпада с партията, затова разпознах всички фигури.');
+        ? t('a.notStart')
+        : t('a.notGame'));
       return;
     }
     if (res.confident) applyInterpretation(top, c, res.descs);
@@ -391,18 +397,18 @@ async function recognizeWholePosition(corners, note = '', { inEditor = false } =
   hideChoices();
   const say = (text) => { if (inEditor) $('ed-error').textContent = text; else setStatus('busy', text); };
   try {
-    say('Разпознавам фигурите…');
+    say(t('a.readingPieces'));
     let best, unsure = 0;
     const scr = await readScreen(corners);
     if (scr) {
       state.screenMode = true;
       best = { board: scr.board, rot: scr.rot };
     } else {
-      say('Зареждам невронната мрежа…');
-      await loadPieceNet((f) => say(`Зареждам невронната мрежа… ${Math.round(f * 100)}% (само първия път, ~35 MB)`));
+      say(t('a.loadingNet'));
+      await loadPieceNet((f) => say(t('a.loadingNetPct', { p: Math.round(f * 100) })));
       const img = photoPixels(1200);
       const t0 = performance.now();
-      const cells = await recognizeCells(img, corners, { onProgress: (f) => say(`Разпознавам фигурите… ${Math.round(f * 100)}%`) });
+      const cells = await recognizeCells(img, corners, { onProgress: (f) => say(t('a.readingPiecesPct', { p: Math.round(f * 100) })) });
       best = chooseRotation(cells, corners, img.w, img.h, rotationFromViewpoint(corners));
       unsure = cells.filter((c) => c.occupied && c.pPiece < 0.6).length;
       console.info('[nn]', `${Math.round(performance.now() - t0)} ms, rotation ${best.rot}`);
@@ -411,18 +417,18 @@ async function recognizeWholePosition(corners, note = '', { inEditor = false } =
     overlay.rotation = best.rot;
     overlay.arrows = []; overlay.squares = [];
     overlay.draw();
-    setStatus('ok', 'Провери разпознатата позиция');
+    setStatus('ok', t('a.checkPos'));
     openEditor({
       board: best.board,
       turn: state.userColor,
       rotation: best.rot,
       corners,
-      note: `${note ? note + ' ' : ''}Провери я и поправи грешките (избери фигура и докосни полето), после натисни „Използвай позицията“.${unsure ? ` Не съм сигурен за ${unsure} ${unsure === 1 ? 'фигура' : 'фигури'}.` : ''}`,
+      note: [note, t('a.checkFix'), unsure ? tn('a.unsurePieces', unsure) : ''].filter(Boolean).join(' '),
     });
     return true;
   } catch (e) {
     console.error(e);
-    const msg = 'Невронната мрежа не успя да се зареди. Провери интернета и опитай пак, или подреди позицията ръчно.';
+    const msg = t('a.netFailed');
     if (inEditor) $('ed-error').textContent = msg; else { setStatus('alert', msg); toast(msg, { ms: 6000 }); }
     return false;
   } finally {
@@ -471,8 +477,10 @@ async function readScreen(corners) {
       for (let s = 0; s < 64; s++) {
         if (s === at) { cls[s] = king; continue; }
         if (cls[s] !== king) continue;
+        // a second king is nearly always a misread piece of the same colour (often the queen)
         let alt = 0;
-        for (let j = 1; j < 13; j++) if (j !== king && j !== 6 && j !== 12 && !((j === 1 || j === 7) && ((s >> 3) % 7 === 0)) && probs[s][j] > probs[s][alt]) alt = j;
+        for (let j = king - 5; j < king; j++) if (!((j === 1 || j === 7) && ((s >> 3) % 7 === 0)) && probs[s][j] > probs[s][alt]) alt = j;
+        if (alt === 0) alt = king - 1;
         cls[s] = alt;
       }
     }
@@ -522,20 +530,18 @@ function applyScreen(scr, corners) {
     newGame({ fen: v.fen, quiet: true });
     state.calib = { corners, rotation: scr.rot };
     overlay.rotation = scr.rot;
-    setStatus('ok', 'Позицията е разпозната');
-    toast(scr.unsure
-      ? `Разпознах позицията. Не съм напълно сигурен за ${scr.unsure} ${scr.unsure === 1 ? 'поле' : 'полета'} — ако ходът изглежда странно, провери с „Задай позиция“.`
-      : 'Разпознах позицията от екрана.', { ms: 5000 });
+    setStatus('ok', t('a.recognised'));
+    toast(scr.unsure ? tn('a.unsureSquares', scr.unsure) : t('a.readScreen'), { ms: 5000 });
     beep(880);
     return;
   }
-  setStatus('ok', 'Провери разпознатата позиция');
+  setStatus('ok', t('a.checkPos'));
   openEditor({ board: scr.board, turn: state.userColor, rotation: scr.rot, corners,
-    note: `Разпознах позицията от екрана, но нещо не се връзва${v.ok ? '' : ` (${v.error})`}. Поправи я и натисни „Използвай позицията“.` });
+    note: t('a.screenOff', { err: v.ok ? '' : ` (${v.error})` }) });
 }
 
 function describe(moves) {
-  if (!moves.length) return 'Нищо не е изиграно';
+  if (!moves.length) return t('a.nothing');
   const g = new Chess(state.game.fen());
   let no = g.moveNumber();
   return moves.map((san, i) => {
@@ -557,32 +563,26 @@ function applyInterpretation(r, corners, descs) {
   overlay.corners = corners;
   overlay.rotation = r.rotation;
   beep(880);
-  toast(r.moves.length ? `Разпознах: ${text}` : 'Позицията не се е променила.', { ms: 3500 });
-  setStatus('ok', 'Позицията е разпозната');
+  toast(r.moves.length ? t('a.seen', { moves: text }) : t('a.same'), { ms: 3500 });
+  setStatus('ok', t('a.recognised'));
   onPositionChanged();
 }
 
-const PIECE_WORD = { p: ['пешка', 'f'], n: ['кон', 'm'], b: ['офицер', 'm'], r: ['топ', 'm'], q: ['дама', 'f'], k: ['цар', 'm'] };
-const colourWord = (c, type) => (PIECE_WORD[type][1] === 'f' ? (c === 'w' ? 'Бяла' : 'Черна') : (c === 'w' ? 'Бял' : 'Черен'));
-
-/** One move in plain words: "Бял кон от g1 на f3, взима черната пешка". */
+/** One move in plain words: "White knight from g1 to f3, takes the black pawn". */
 function moveInWords(m) {
-  const side = m.color === 'w' ? 'Белите' : 'Черните';
   let text;
-  if (m.flags.includes('k')) text = `${side} правят малка рокада`;
-  else if (m.flags.includes('q')) text = `${side} правят голяма рокада`;
+  if (m.flags.includes('k')) text = t(`a.oo.${m.color}`);
+  else if (m.flags.includes('q')) text = t(`a.ooo.${m.color}`);
   else {
-    text = `${colourWord(m.color, m.piece)} ${PIECE_WORD[m.piece][0]} от ${m.from} на ${m.to}`;
+    text = t('a.mv', { piece: t(`a.${m.color}.${m.piece}`), from: m.from, to: m.to });
     if (m.captured) {
-      const them = m.color === 'w' ? 'черната' : 'бялата';
-      const article = PIECE_WORD[m.captured][1] === 'f' ? them : (m.color === 'w' ? 'черния' : 'белия');
-      text += `, взима ${article} ${PIECE_WORD[m.captured][0]}`;
-      if (m.flags.includes('e')) text += ' (ан пасан)';
+      text += t('a.takes', { victim: t(`a.x.${m.color === 'w' ? 'b' : 'w'}.${m.captured}`) });
+      if (m.flags.includes('e')) text += t('a.ep');
     }
-    if (m.promotion) text += ` и става ${PIECE_WORD[m.promotion][0]}`;
+    if (m.promotion) text += t('a.becomes', { piece: noun(m.promotion) });
   }
-  if (m.san.endsWith('#')) text += ' — мат';
-  else if (m.san.endsWith('+')) text += ' — шах';
+  if (m.san.endsWith('#')) text += t('a.mate');
+  else if (m.san.endsWith('+')) text += t('a.check');
   return text;
 }
 
@@ -610,7 +610,7 @@ function showChoices(list, corners, descs) {
     if (!ms.length) {
       const row = document.createElement('span');
       row.className = 'choice-row';
-      row.textContent = 'Нищо не е изиграно — позицията е същата';
+      row.textContent = t('a.nothingSame');
       b.append(row);
     }
     for (const m of ms) {
@@ -624,7 +624,7 @@ function showChoices(list, corners, descs) {
       row.append(img, t);
       b.append(row);
     }
-    b.setAttribute('aria-label', ms.length ? ms.map(moveInWords).join('; ') : 'Нищо не е изиграно');
+    b.setAttribute('aria-label', ms.length ? ms.map(moveInWords).join('; ') : t('a.nothing'));
     b.onmouseenter = b.onfocus = () => previewChoice(r);
     b.onmouseleave = b.onblur = () => previewChoice(list[0]);
     b.onclick = () => applyInterpretation(r, corners, descs);
@@ -635,7 +635,7 @@ function showChoices(list, corners, descs) {
   state.choiceCorners = corners;
   previewChoice(list[0]);
   box.hidden = false;
-  setStatus('alert', 'Не съм сигурен кой ход е изигран — избери');
+  setStatus('alert', t('a.whichMove'));
   box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
@@ -645,7 +645,7 @@ function setEditing(on) {
   overlay.editing = on;
   $('stage').classList.toggle('editing', on);
   $('btn-corners').setAttribute('aria-pressed', String(on));
-  $('btn-corners').querySelector('span').textContent = on ? 'Анализирай' : 'Нагласи ъглите';
+  $('btn-corners').querySelector('span').textContent = on ? t('a.analyze') : t('p.adjust');
   overlay.draw();
 }
 
@@ -656,7 +656,7 @@ function manualMove(from, to, promo) {
   if (!options.length) return;
   const m = g.move({ from, to, promotion: options.some((o) => o.promotion) ? (promo || 'q') : undefined });
   state.prevDesc = null;   // the last photo no longer shows the known position
-  if (m.promotion) toast('Произвеждане: Дама.', { action: 'Смени', onAction: () => choosePromotion(m), ms: 6000 });
+  if (m.promotion) toast(t('a.promo', { piece: Noun('q') }), { action: t('a.change'), onAction: () => choosePromotion(m), ms: 6000 });
   onPositionChanged();
 }
 
@@ -665,7 +665,7 @@ function choosePromotion(played) {
   const next = opts[(opts.indexOf(played.promotion) + 1) % 4];
   state.game.undo();
   const m = state.game.move({ from: played.from, to: played.to, promotion: next });
-  toast(`Произвеждане: ${PIECE_NAME[next]}.`, { ms: 6000, action: 'Смени', onAction: () => choosePromotion(m) });
+  toast(t('a.promo', { piece: Noun(next) }), { ms: 6000, action: t('a.change'), onAction: () => choosePromotion(m) });
   onPositionChanged();
 }
 
@@ -676,7 +676,7 @@ function newGame({ quiet = false, fen = START_FEN } = {}) {
   state.prevDesc = null;
   hideChoices();
   demo?.reset(fen === START_FEN ? undefined : fen);
-  if (!quiet) toast(fen === START_FEN ? 'Нова партия от началната позиция. Снимай дъската.' : 'Позицията е зададена. Снимай дъската след следващия ход.');
+  if (!quiet) toast(fen === START_FEN ? t('a.newGameToast') : t('a.posSet'));
   onPositionChanged();
 }
 
@@ -684,7 +684,7 @@ function undoMove() {
   const m = state.game.undo();
   if (!m) return;
   state.prevDesc = null;
-  toast(`Върнах ${m.san}.`, { ms: 3000 });
+  toast(t('a.undone', { san: m.san }), { ms: 3000 });
   onPositionChanged();
 }
 
@@ -712,13 +712,13 @@ function onPositionChanged() {
 
 engine.onUpdate((ev) => {
   if (ev.type === 'ready') {
-    $('engine-info').textContent = `Stockfish 19 (лека NNUE мрежа), ${ev.flavor}${ev.threads > 1 ? `, ${ev.threads} нишки` : ''}.`;
+    $('engine-info').textContent = t('a.engineInfo', { flavor: t(engine.threaded ? 'a.multi' : 'a.single'), threads: ev.threads > 1 ? t('a.threads', { n: ev.threads }) : '' });
     if (engine.queued) { const q = engine.queued; engine.queued = null; engine.analyze(q.fen, q.limits); }
     refreshAnalysisUI();
     return;
   }
   if (ev.type === 'error') {
-    $('mc-engine').textContent = 'Stockfish не се зареди';
+    $('mc-engine').textContent = t('a.engineFail');
     console.error(ev.message);
     return;
   }
@@ -751,7 +751,7 @@ function refreshAnalysisUI() {
   const moveEl = $('mc-move');
   const title = $('mc-title');
   const linesEl = $('mc-lines');
-  $('mc-engine').textContent = engine.ready ? (state.analysis && !state.analysis.done && state.analysis.lines.length ? 'Stockfish мисли…' : 'Stockfish 19') : 'Зареждам Stockfish…';
+  $('mc-engine').textContent = engine.ready ? (state.analysis && !state.analysis.done && state.analysis.lines.length ? t('a.engineThinking') : 'Stockfish 19') : t('a.engineLoading');
 
   $('btn-played').hidden = true;
   const setWait = (titleText, msg) => {
@@ -767,21 +767,21 @@ function refreshAnalysisUI() {
   };
 
   if (g.isGameOver()) {
-    let msg = 'Партията свърши.';
-    if (g.isCheckmate()) msg = g.turn() === state.userColor ? 'Мат. Противникът печели.' : 'Мат! Ти печелиш.';
-    else if (g.isStalemate()) msg = 'Пат — реми.';
-    else if (g.isThreefoldRepetition()) msg = 'Трикратно повторение — реми.';
-    else if (g.isInsufficientMaterial()) msg = 'Недостатъчен материал — реми.';
-    else if (g.isDraw()) msg = 'Реми.';
-    setWait('Край на партията', msg);
+    let msg = t('a.gameOver');
+    if (g.isCheckmate()) msg = g.turn() === state.userColor ? t('a.mateLose') : t('a.mateWin');
+    else if (g.isStalemate()) msg = t('a.stalemate');
+    else if (g.isThreefoldRepetition()) msg = t('a.threefold');
+    else if (g.isInsufficientMaterial()) msg = t('a.material');
+    else if (g.isDraw()) msg = t('a.draw');
+    setWait(t('a.endTitle'), msg);
     return;
   }
   if (g.turn() !== state.userColor) {
-    setWait('Ход на противника', 'Изчакай противника да изиграе и снимай дъската отново.');
+    setWait(t('a.oppTurn'), t('a.oppWait'));
     return;
   }
   card.classList.remove('waiting');
-  title.textContent = 'Твоят ход';
+  title.textContent = t('p.yourMove');
   const a = state.analysis;
   const best = a?.lines?.[0];
   if (!best) {
@@ -802,13 +802,13 @@ function refreshAnalysisUI() {
     moveEl.append(m.san.replace(/[+#]/, ''));
     const sub = document.createElement('span');
     sub.className = 'mc-san';
-    sub.textContent = m.san.startsWith('O-O-O') ? 'голяма рокада' : 'малка рокада';
+    sub.textContent = m.san.startsWith('O-O-O') ? t('a.oooShort') : t('a.ooShort');
     moveEl.append(sub);
   } else {
     if (m.piece !== 'p') {
       const img = document.createElement('img');
       img.src = PIECE_URL(m.color, m.piece);
-      img.alt = PIECE_NAME[m.piece];
+      img.alt = Noun(m.piece);
       moveEl.append(img);
     }
     moveEl.append(`${m.from}–${m.to}`);
@@ -822,7 +822,7 @@ function refreshAnalysisUI() {
   if (best.wdl) {
     const [w, d, l] = best.wdl.map((x) => Math.round(x / 10));
     $('mc-wdl').textContent = `${w}/${d}/${l}%`;
-    $('mc-wdl').title = `Победа ${w}%, реми ${d}%, загуба ${l}%`;
+    $('mc-wdl').title = t('a.wdl', { w, d, l });
   } else $('mc-wdl').textContent = '—';
 
   // candidate lines
@@ -969,18 +969,18 @@ function openEditor(opts = {}) {
     editorView = new BoardView($('editor-board'), { onEditSquare: (sq) => editSquare(sq) });
     editorView.mode = 'edit';
     const pal = $('palette');
-    for (const c of ['w', 'b']) for (const t of ['k', 'q', 'r', 'b', 'n', 'p']) {
+    for (const c of ['w', 'b']) for (const p of ['k', 'q', 'r', 'b', 'n', 'p']) {
       const b = document.createElement('button');
       b.type = 'button';
       b.setAttribute('role', 'radio');
-      b.dataset.tool = c + t.toUpperCase();
-      b.setAttribute('aria-label', `${c === 'w' ? 'Бял' : 'Черен'} ${PIECE_NAME[t].toLowerCase()}`);
-      b.innerHTML = `<img src="${PIECE_URL(c, t)}" alt="">`;
+      b.dataset.tool = c + p.toUpperCase();
+      b.setAttribute('aria-label', t(`a.${c}.${p}`));
+      b.innerHTML = `<img src="${PIECE_URL(c, p)}" alt="">`;
       pal.append(b);
     }
     const er = document.createElement('button');
     er.type = 'button'; er.className = 'erase'; er.dataset.tool = 'x'; er.setAttribute('role', 'radio');
-    er.textContent = 'Гума — махни фигура';
+    er.textContent = t('a.eraser');
     pal.append(er);
     pal.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-tool]');
@@ -995,7 +995,7 @@ function openEditor(opts = {}) {
     $('ed-fen').addEventListener('change', () => {
       const fen = $('ed-fen').value.trim();
       const v = validateFen(fen);
-      if (!v.ok) { $('ed-error').textContent = 'Невалиден FEN: ' + v.error; return; }
+      if (!v.ok) { $('ed-error').textContent = t('a.badFen', { e: v.error }); return; }
       const g = new Chess(fen);
       editorBoard = g.board();
       document.querySelector(`input[name="ed-turn"][value="${g.turn()}"]`).checked = true;
@@ -1057,14 +1057,14 @@ function fenFromBoard(board, turn) {
   if (!v.ok) return { ok: false, fen, error: explainFenError(v.error) };
   // the side not to move must not be in check
   const flipped = fen.replace(/ [wb] /, turn === 'w' ? ' b ' : ' w ');
-  try { if (new Chess(flipped, { skipValidation: true }).inCheck()) return { ok: false, fen, error: 'Страната, която не е на ход, не може да е под шах.' }; } catch { /* ignore */ }
+  try { if (new Chess(flipped, { skipValidation: true }).inCheck()) return { ok: false, fen, error: t('a.sideInCheck') }; } catch { /* ignore */ }
   return { ok: true, fen };
 }
 
 function explainFenError(err) {
-  if (/king/i.test(err)) return 'Всяка страна трябва да има точно един цар.';
-  if (/pawn/i.test(err)) return 'Пешките не могат да стоят на първия или последния ред.';
-  return 'Позицията е невъзможна: ' + err;
+  if (/king/i.test(err)) return t('a.oneKing');
+  if (/pawn/i.test(err)) return t('a.pawnRank');
+  return t('a.impossible', { e: err });
 }
 
 function renderEditor() {
@@ -1076,7 +1076,7 @@ function renderEditor() {
 
 async function scanIntoEditor() {
   if (!state.frozen || !overlay.corners) {
-    $('ed-error').textContent = 'Първо снимай дъската, после сканирай.';
+    $('ed-error').textContent = t('a.shootFirst');
     return;
   }
   const ok = await recognizeWholePosition(overlay.corners, '', { inEditor: true });
@@ -1089,7 +1089,7 @@ async function scanIntoEditor() {
   editorMarks = {};
   occ.forEach((c, i) => { if (c) editorMarks[String.fromCharCode(97 + (i & 7)) + ((i >> 3) + 1)] = c; });
   const n = Object.keys(editorMarks).length;
-  $('ed-error').textContent = n ? `Виждам ${n} фигури. Постави ги по кръговете — бял кръг е бяла фигура, черен — черна.` : 'Не виждам фигури на снимката.';
+  $('ed-error').textContent = n ? t('a.seeN', { n }) : t('a.seeNone');
   renderEditor();
 }
 
@@ -1134,7 +1134,7 @@ $('btn-corners').onclick = () => {
   if (overlay.editing) { setEditing(false); analyzePhoto({ corners: overlay.corners }); return; }
   if (!overlay.corners) overlay.corners = defaultCorners();
   setEditing(true);
-  setStatus('idle', 'Премести 4-те точки върху ъглите на игралното поле');
+  setStatus('idle', t('a.dragCorners'));
 };
 $('camera-select').onchange = (e) => startCamera(e.target.value);
 $('btn-new').onclick = () => newGame();
@@ -1143,15 +1143,15 @@ $('btn-played').onclick = () => {
   if (!best || state.analysis.fen !== state.game.fen()) return;
   const uci = best.pv[0];
   manualMove(uci.slice(0, 2), uci.slice(2, 4), uci[4]);
-  toast('Записах хода. Снимай отново, когато противникът изиграе своя.');
+  toast(t('a.recorded'));
 };
 $('btn-edit').onclick = () => openEditor();
 $('btn-recognize').onclick = () => recognizeWholePosition(state.choiceCorners || overlay.corners);
 $('btn-undo').onclick = () => undoMove();
 $('btn-copy-pgn').onclick = async () => {
   const pgn = state.game.pgn() || '*';
-  try { await navigator.clipboard.writeText(pgn); toast('PGN е копиран.'); }
-  catch { toast('Не успях да копирам. Браузърът не позволи достъп до клипборда.'); }
+  try { await navigator.clipboard.writeText(pgn); toast(t('a.pgnCopied')); }
+  catch { toast(t('a.copyFail')); }
 };
 
 // settings dialog
@@ -1184,12 +1184,32 @@ document.addEventListener('keydown', (e) => {
 
 window.addEventListener('resize', () => overlay.resize());
 
+// in-page links: the pages under /xx/ use <base href="../">, so '#id' would leave the page
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented) return;
+  const el = document.getElementById(a.getAttribute('href').slice(1));
+  if (!el) return;
+  e.preventDefault();
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  history.replaceState(null, '', `${location.pathname}${location.search}#${el.id}`);
+});
+
+// language
+const langUrl = (c) => new URL(c === 'en' ? './' : `${c}/`, document.baseURI).href;
+$('lang-select').onchange = (e) => {
+  localStorage.setItem('cms.lang', e.target.value);
+  location.href = langUrl(e.target.value);
+};
+document.querySelectorAll('a[data-lang]').forEach((a) => a.addEventListener('click', () => localStorage.setItem('cms.lang', a.dataset.lang)));
+
 /* ---------------- boot ---------------- */
+account.initAccountUI({ toast: (msg) => toast(msg, { ms: 5000 }) });
 setUserColor(state.userColor);
 updateUI();
 engine.init().catch((err) => {
   console.error(err);
-  $('mc-engine').textContent = 'Stockfish не се зареди — отвори сайта през уеб сървър (виж README).';
+  $('mc-engine').textContent = t('a.engineServe');
 });
 if (new URLSearchParams(location.search).has('demo')) startDemo();
 

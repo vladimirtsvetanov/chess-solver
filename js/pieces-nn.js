@@ -41,7 +41,7 @@ async function fetchModel(url, onBytes) {
   const hit = cache && (await cache.match(url));
   if (hit) { const buf = await hit.arrayBuffer(); onBytes(buf.byteLength); return buf; }
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`Моделът не се зареди (${res.status})`);
+  if (!res.ok) throw new Error(`model failed to load (${res.status})`);
   const reader = res.body.getReader();
   const chunks = [];
   let n = 0;
@@ -242,7 +242,7 @@ export function chooseRotation(cells, corners, w, h, preferred = 0) {
  * on many board themes with highlights, move dots, coordinates, moiré,
  * glare, blur and JPEG. Input: one square, 40x40, centred on the square.
  * ---------------------------------------------------------------------- */
-const SCREEN_URL = new URL('../models/screen.onnx', import.meta.url).href;
+const SCREEN_URL = new URL('../models/screen.onnx?v=2', import.meta.url).href;
 const SCREEN_CLASSES = [null, 'P', 'N', 'B', 'R', 'Q', 'K', 'p', 'n', 'b', 'r', 'q', 'k'];
 let screenPromise = null;
 

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vladimirtsvetanov.github.io/chess-solver/sitemap.xml
