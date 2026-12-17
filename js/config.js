@@ -13,7 +13,7 @@ export const CONFIG = {
   // admin_emails table. Visitors still see the page, not the app.
   private: true,
   // Turn on once Paddle is set up: then camera and photo games need an account,
-  // the first one is free and later ones need a subscription. The demo stays free.
+  // the first one is free and later ones need a subscription.
   paywall: false,
 
   paddle: {

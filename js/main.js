@@ -4,7 +4,6 @@
 
 import { Chess, validateFen } from '../vendor/chess.js';
 import { Camera } from './camera.js';
-import { DemoCamera } from './demo.js';
 import { Engine } from './engine.js';
 import { BoardView, PIECE_URL } from './board-view.js';
 import { Overlay } from './overlay.js';
@@ -27,7 +26,7 @@ const state = {
   userColor: localStorage.getItem('cs.color') || 'w',
   game: new Chess(),
   calib: null,           // { corners, rotation } of the current photo
-  source: null,          // 'camera' | 'demo' | 'upload'
+  source: null,          // 'camera' | 'upload'
   live: false,           // viewfinder running
   frozen: false,         // a photo is shown
   busy: false,
@@ -38,7 +37,6 @@ const state = {
 const video = $('video');
 const photoCanvas = $('photo');
 const camera = new Camera(video);
-let demo = null;
 
 /* ---------------- UI components ---------------- */
 const twin = new BoardView($('twin-board'), {
@@ -158,7 +156,6 @@ async function startCamera(deviceId) {
   }
   if (!(await account.allowGame())) return;
   try {
-    stopDemo();
     await camera.start(deviceId);
     state.source = 'camera';
     goLive();
@@ -176,32 +173,6 @@ function showCameraError(msg) {
   e.hidden = false;
 }
 
-async function startDemo() {
-  if (!(await account.allowDemo())) return;
-  camera.stop();
-  stopDemo();
-  demo = new DemoCamera({
-    userColor: () => state.userColor,
-    getUserMove: (fen) => {
-      const a = state.analysis;
-      if (!a || a.fen !== fen) return undefined;
-      const best = a.lines[0];
-      if (!a.done && (!best || best.depth < 12)) return undefined;
-      return best?.pv[0] || null;
-    },
-  });
-  const stream = await demo.start();
-  await camera.attach(stream);
-  state.source = 'demo';
-  newGame({ quiet: true });
-  goLive();
-  $('camera-select').hidden = true;
-}
-
-function stopDemo() {
-  if (demo) { demo.stop(); demo = null; }
-}
-
 function showStage() {
   $('welcome').hidden = true;
   $('stage-tools').hidden = false;
@@ -217,7 +188,6 @@ function goLive() {
 function stopLive() {
   state.live = false;
   camera.stop();
-  stopDemo();
   state.frozen = false;
   photoCanvas.hidden = true;
   video.hidden = false;
@@ -676,7 +646,6 @@ function newGame({ quiet = false, fen = START_FEN } = {}) {
   state.spokenFen = null;
   state.prevDesc = null;
   hideChoices();
-  demo?.reset(fen === START_FEN ? undefined : fen);
   if (!quiet) toast(fen === START_FEN ? t('a.newGameToast') : t('a.posSet'));
   onPositionChanged();
 }
@@ -1123,7 +1092,6 @@ function setUserColor(c) {
 
 document.querySelectorAll('.side-switch button').forEach((b) => b.addEventListener('click', () => setUserColor(b.dataset.color)));
 $('btn-camera').onclick = () => startCamera();
-$('btn-demo').onclick = () => startDemo();
 $('btn-stop').onclick = () => stopLive();
 $('btn-shoot').onclick = () => takePhoto();
 $('btn-retake').onclick = () => unfreeze();
@@ -1212,7 +1180,6 @@ engine.init().catch((err) => {
   console.error(err);
   $('mc-engine').textContent = t('a.engineServe');
 });
-if (new URLSearchParams(location.search).has('demo')) startDemo();
 
 // expose for debugging in the console
-window.chessEye = { state, engine, overlay, settings, takePhoto, get demo() { return demo; } };
+window.chessEye = { state, engine, overlay, settings, takePhoto };

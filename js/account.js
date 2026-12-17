@@ -161,9 +161,6 @@ async function allowPrivate() {
   return false;
 }
 
-/** The demo is free, except in the private preview. */
-export const allowDemo = () => (CONFIG.private ? allowPrivate() : true);
-
 /* ---------------- UI ---------------- */
 let notify = () => {};
 
